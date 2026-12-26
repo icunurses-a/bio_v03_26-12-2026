@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UQU Biostatistics Exam Simulator — 200 MCQs (1448H-2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6B9B37;
+      --primary-hover: #58822B;
+      --primary-soft: #EBF5DF;
+      --header-bg: #2D3748;
+      --header-text: #FFFFFF;
+      --bg-app: #F4F6F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #CBD5E1;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --flag-color: #D97706;
+      --flag-bg: #FEF3C7;
+      --correct: #16A34A;
+      --correct-bg: #DCFCE7;
+      --wrong: #DC2626;
+      --wrong-bg: #FEE2E2;
+    }
+
+    [data-theme="ocean"] {
+      --primary: #0F766E;
+      --primary-hover: #0D5D56;
+      --primary-soft: #CCFBF1;
+      --header-bg: #134E4A;
+      --header-text: #FFFFFF;
+      --bg-app: #F0FDFA;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E6FFFA;
+      --border: #99F6E4;
+      --text-main: #0F172A;
+      --text-muted: #334155;
+      --flag-color: #0284C7;
+      --flag-bg: #E0F2FE;
+    }
+
+    [data-theme="indigo"] {
+      --primary: #4338CA;
+      --primary-hover: #3730A3;
+      --primary-soft: #E0E7FF;
+      --header-bg: #1E1B4B;
+      --header-text: #FFFFFF;
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF2FF;
+      --border: #C7D2FE;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --flag-color: #7C3AED;
+      --flag-bg: #F3E8FF;
+    }
+
+    [data-theme="dark"] {
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --primary-soft: #064E3B;
+      --header-bg: #020617;
+      --header-text: #F8FAFC;
+      --bg-app: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #0F172A;
+      --border: #334155;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --flag-color: #F59E0B;
+      --flag-bg: #451A03;
+      --correct: #22C55E;
+      --correct-bg: #052E16;
+      --wrong: #EF4444;
+      --wrong-bg: #450A0A;
+    }
+
+    [data-theme="sepia"] {
+      --primary: #B45309;
+      --primary-hover: #92400E;
+      --primary-soft: #FEF3C7;
+      --header-bg: #451A03;
+      --header-text: #FFFBEB;
+      --bg-app: #FDF8F0;
+      --bg-card: #FFFDF9;
+      --bg-subtle: #F7EFE2;
+      --border: #E5D3B3;
+      --text-main: #3B2F2F;
+      --text-muted: #6B5B4D;
+      --flag-color: #C2410C;
+      --flag-bg: #FFEDD5;
+    }
+
+    [data-theme="rose"] {
+      --primary: #BE185D;
+      --primary-hover: #9D174D;
+      --primary-soft: #FCE7F3;
+      --header-bg: #4C0519;
+      --header-text: #FFF1F2;
+      --bg-app: #FFF1F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FFE4E6;
+      --border: #FECDD3;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --flag-color: #D97706;
+      --flag-bg: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-app); color: var(--text-main); margin: 0; overflow-x: hidden; transition: background .2s, color .2s; }
+
+    .bg-header { background: var(--header-bg); color: var(--header-text); }
+    .bg-primary { background: var(--primary); color: #fff; }
+    .bg-primary:hover { background: var(--primary-hover); }
+    .bg-primary-soft { background: var(--primary-soft); color: var(--primary); }
+    .bg-card { background: var(--bg-card); border-color: var(--border); }
+    .bg-subtle { background: var(--bg-subtle); border-color: var(--border); }
+    .border-theme { border-color: var(--border); }
+    .text-muted { color: var(--text-muted); }
+    .text-primary { color: var(--primary); }
+
+    .header-frozen { position: sticky; top: 0; z-index: 30; }
+    .header-unfrozen { position: relative; z-index: 30; }
+
+    .q-tile {
+      width: 100%; aspect-ratio: 1 / 0.88;
+      border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card); color: var(--text-main);
+      transition: transform .1s, border-color .15s, background .15s;
+    }
+    .q-tile:hover { transform: scale(1.06); border-color: var(--primary); }
+    .q-tile.attempted { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .q-tile.flagged { background: var(--flag-bg); color: var(--flag-color); border-color: var(--flag-color); }
+    .q-tile.attempted.flagged { background: var(--flag-color); color: #fff; border-color: var(--flag-color); }
+    .q-tile.current { box-shadow: 0 0 0 2.5px #FACC15, 0 2px 6px rgba(0,0,0,0.25); border-color: #1E293B; z-index: 2; }
+    .q-tile.correct-review { background: var(--correct) !important; color: #fff !important; border-color: var(--correct) !important; }
+    .q-tile.wrong-review { background: var(--wrong) !important; color: #fff !important; border-color: var(--wrong) !important; }
+
+    .option-row {
+      display: flex; align-items: stretch; gap: 0;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--bg-card); cursor: pointer; overflow: hidden;
+      transition: all .15s ease;
+    }
+    .option-row:hover { border-color: var(--primary); background: var(--bg-subtle); }
+    .option-row.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .option-row.selected .opt-letter { background: rgba(0,0,0,0.18); color: #fff; border-right-color: rgba(255,255,255,0.25); }
+    .option-row.correct { border-color: var(--correct) !important; background: var(--correct-bg) !important; color: var(--text-main) !important; }
+    .option-row.correct .opt-letter { background: var(--correct) !important; color: #fff !important; }
+    .option-row.wrong { border-color: var(--wrong) !important; background: var(--wrong-bg) !important; color: var(--text-main) !important; }
+    .option-row.wrong .opt-letter { background: var(--wrong) !important; color: #fff !important; }
+    .option-row.eliminated .opt-text { text-decoration: line-through; opacity: 0.45; }
+
+    .opt-letter {
+      min-width: 44px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem;
+      border-right: 1.5px solid var(--border);
+      background: var(--bg-subtle); color: var(--text-main);
+    }
+
+    .mini-tab {
+      width: 30px; min-height: 24px; font-size: 0.65rem; font-weight: 700;
+      border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-main);
+    }
+    .mini-tab.attempted { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mini-tab.flagged { background: var(--flag-color); color: #fff; border-color: var(--flag-color); }
+    .mini-tab.current { background: #1E293B; color: #FACC15; border-color: #FACC15; font-weight: 800; }
+
+    .custom-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    .stats-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 12px 0; }
+    .stats-table th, .stats-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .stats-table th { background: var(--bg-subtle); font-weight: 700; }
+
+    /* Visual Effects & Micro-Interactions */
+    @keyframes qSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .q-animate { animation: qSlideIn 0.25s ease-out both; }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    #progress-bar {
+      background-image: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.4s infinite linear;
+    }
+
+    @keyframes optPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+    .option-row.pulse { animation: optPulse 0.2s ease-out; }
+    .option-row.correct { box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.28); }
+    .option-row.wrong { box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25); }
+
+    .glass-modal {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-msg {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.16);
+      animation: qSlideIn 0.22s ease-out;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 10000;
+      display: none;
+    }
+
+    /* Dancing Beating Heart with Floating Growing Hearts */
+    .heart-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .beating-dancing-heart {
+      display: inline-block;
+      color: #ef4444;
+      font-size: 16px;
+      line-height: 1;
+      animation: heartBeatDance 1.1s infinite ease-in-out;
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.65));
+      z-index: 2;
+    }
+    @keyframes heartBeatDance {
+      0%   { transform: scale(1) rotate(0deg); }
+      14%  { transform: scale(1.28) rotate(-10deg); }
+      28%  { transform: scale(1.05) rotate(8deg); }
+      42%  { transform: scale(1.32) rotate(-8deg); }
+      70%  { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .mini-heart {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      font-size: 8px;
+      color: #fb7185;
+      pointer-events: none;
+      animation: floatGrowFade 1.8s infinite ease-out;
+      z-index: 1;
+    }
+    @keyframes floatGrowFade {
+      0%   { transform: translate(-50%, 0) scale(0.4) rotate(0deg); opacity: 0.95; }
+      50%  { opacity: 0.85; }
+      100% { transform: translate(var(--hx, 10px), -26px) scale(1.6) rotate(var(--hr, 18deg)); opacity: 0; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body data-theme="smle" class="min-h-screen flex flex-col">
+
+  <!-- Toast & Confetti Layers -->
+  <div id="toast-container" class="no-print"></div>
+  <canvas id="confetti-canvas" class="no-print"></canvas>
+
+  <!-- TOP EXAM HEADER -->
+  <header id="main-header" class="bg-header shadow-md header-frozen no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Question & Section Info -->
+      <div class="flex items-center gap-4 min-w-[200px]">
+        <div class="leading-tight">
+          <div id="hdr-qnum" class="text-sm sm:text-base font-extrabold tracking-tight">Question: 1 of 200</div>
+          <div id="hdr-section" class="text-[11px] sm:text-xs opacity-85 truncate max-w-[240px]">Section 1: Hypothesis Testing</div>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="hdr-mode-badge" class="font-semibold">Study Mode</span>
+        </div>
+      </div>
+
+      <!-- Center: Timer & Progress -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-black/25 px-3 py-1 rounded-lg border border-white/15">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div class="leading-none">
+            <div class="text-[9px] uppercase tracking-wider opacity-75">Time Remaining</div>
+            <div id="timer-display" class="text-sm font-mono font-bold tabular-nums">200:00</div>
+          </div>
+          <button id="btn-timer-toggle" onclick="toggleTimer()" title="Pause/Resume Timer" class="ml-1 p-1 rounded hover:bg-white/15 text-xs">
+            ⏸
+          </button>
+        </div>
+
+        <button onclick="openModal('pomodoro-modal')" title="Open Pro Pomodoro Timer" class="flex items-center gap-1.5 bg-rose-600/80 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs font-bold transition">
+          <span>🍅</span>
+          <span id="pomo-hdr-display" class="font-mono tabular-nums">25:00</span>
+        </button>
+
+        <div class="hidden sm:flex flex-col w-32 md:w-40">
+          <div class="flex justify-between text-[10px] font-semibold opacity-90 mb-0.5">
+            <span>Progress</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Controls (Freeze, Fullscreen, Theme, Finish) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-freeze-hdr" onclick="toggleFreezeHeader()" title="Freeze / Unfreeze Header" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-md px-2.5 py-1.5 border border-white/25 transition">
+          📌 Freeze: ON
+        </button>
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Toggle Fullscreen" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-md px-2.5 py-1.5 border border-white/25 transition">
+          ⛶ Fullscreen
+        </button>
+        <select id="theme-select" onchange="setTheme(this.value)" title="Switch Theme & Appearance" class="bg-white/15 text-white text-xs font-semibold rounded-md px-2 py-1.5 border border-white/25 outline-none cursor-pointer">
+          <option value="smle" class="text-slate-900">SMLE Classic</option>
+          <option value="ocean" class="text-slate-900">Ocean Clinical</option>
+          <option value="indigo" class="text-slate-900">Royal Indigo</option>
+          <option value="dark" class="text-slate-900">Dark Mode</option>
+          <option value="sepia" class="text-slate-900">Warm Sepia</option>
+          <option value="rose" class="text-slate-900">Rose Clinical</option>
+        </select>
+        <button onclick="finishExam()" class="bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs sm:text-sm px-3 sm:px-4 py-1.5 rounded-md shadow transition">
+          Finish Exam
+        </button>
+      </div>
+    </div>
+    <!-- Thin Accent Strip (SMLE style) -->
+    <div class="bg-primary px-4 py-0.5 text-[11px] flex items-center justify-between font-medium">
+      <span><strong>Test:</strong> UQU Nursing Biostatistics Final Exam (1448H–2026) — 200 MCQs</span>
+      <span class="hidden sm:inline opacity-95">Candidate: Nursing Student • Umm Al-Qura University</span>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row gap-3 p-2 sm:p-3 overflow-hidden">
+
+    <!-- LEFT SIDEBAR: SECTION REVIEW & NAVIGATOR -->
+    <aside id="sidebar" class="w-full lg:w-[290px] xl:w-[310px] shrink-0 bg-card border rounded-xl shadow-sm flex flex-col max-h-[420px] lg:max-h-[calc(100vh-140px)] no-print">
+      <div class="p-3 border-b border-theme">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-extrabold">Section Review</h2>
+          <button onclick="toggleSidebar()" class="lg:hidden text-xs px-2 py-0.5 border border-theme rounded">Hide</button>
+        </div>
+
+        <!-- Status Legend & Counts -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] mb-1.5">
+          <button onclick="setFilter('unattempted')" id="flt-unattempted" class="flt-btn flex flex-col items-center p-1.5 rounded-md border border-theme bg-subtle hover:border-slate-400 transition">
+            <span class="w-3.5 h-3.5 rounded border border-slate-400 bg-white mb-0.5"></span>
+            <span class="font-semibold">Left</span>
+            <span id="cnt-unattempted" class="font-extrabold">200</span>
+          </button>
+          <button onclick="setFilter('attempted')" id="flt-attempted" class="flt-btn flex flex-col items-center p-1.5 rounded-md border border-theme bg-subtle hover:border-slate-400 transition">
+            <span class="w-3.5 h-3.5 rounded bg-primary mb-0.5"></span>
+            <span class="font-semibold">Done</span>
+            <span id="cnt-attempted" class="font-extrabold">0</span>
+          </button>
+          <button onclick="setFilter('flagged')" id="flt-flagged" class="flt-btn flex flex-col items-center p-1.5 rounded-md border border-theme bg-subtle hover:border-slate-400 transition">
+            <span class="w-3.5 h-3.5 rounded bg-amber-500 mb-0.5"></span>
+            <span class="font-semibold">Flagged</span>
+            <span id="cnt-flagged" class="font-extrabold">0</span>
+          </button>
+        </div>
+
+        <!-- Added: Live Correct / Wrong Counters -->
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] mb-2.5">
+          <button onclick="setFilter('correct')" id="flt-correct" class="flt-btn flex items-center justify-between px-2.5 py-1.5 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 hover:border-emerald-500 transition">
+            <span class="font-bold">✅ Correct</span>
+            <span id="cnt-correct" class="font-extrabold text-sm">0</span>
+          </button>
+          <button onclick="setFilter('incorrect')" id="flt-incorrect" class="flt-btn flex items-center justify-between px-2.5 py-1.5 rounded-md border border-red-300 bg-red-50 text-red-800 hover:border-red-500 transition">
+            <span class="font-bold">❌ Wrong</span>
+            <span id="cnt-wrong" class="font-extrabold text-sm">0</span>
+          </button>
+        </div>
+
+        <!-- Topic Filter Dropdown + Clear -->
+        <div class="flex items-center gap-1.5">
+          <select id="topic-filter" onchange="applyFilters()" class="flex-1 text-xs rounded-md border border-theme bg-subtle px-2 py-1.5 outline-none">
+            <option value="all">All 6 Lectures (200)</option>
+            <option value="L1">L1: Hypothesis Testing (30)</option>
+            <option value="L2">L2: Data Management (30)</option>
+            <option value="L3">L3: t-tests (40)</option>
+            <option value="L4">L4: ANOVA (35)</option>
+            <option value="L5">L5: Nonparam & Chi-Square (35)</option>
+            <option value="L6">L6: Correlation (30)</option>
+          </select>
+          <button onclick="clearFilters()" class="bg-primary text-xs font-bold px-2.5 py-1.5 rounded-md shadow-sm">All</button>
+        </div>
+
+        <!-- New Feature Quick Buttons: Shuffle, Rationale Rules, Concept Map -->
+        <div class="grid grid-cols-3 gap-1.5 mt-2">
+          <button onclick="openModal('shuffle-modal')" class="text-[10px] font-bold py-1.5 px-1 rounded-md border border-theme bg-subtle hover:border-slate-400 transition" title="Shuffle Rules">🔀 Shuffle</button>
+          <button onclick="openModal('rationale-modal')" class="text-[10px] font-bold py-1.5 px-1 rounded-md border border-theme bg-subtle hover:border-slate-400 transition" title="Rationale Display Rules">💡 Rationale</button>
+          <button onclick="openMappingModal()" class="text-[10px] font-bold py-1.5 px-1 rounded-md border border-theme bg-primary-soft hover:opacity-90 transition" title="Curriculum & Concept Mapping">🗺️ Map</button>
+        </div>
+        <div id="active-concept-chip" class="hidden mt-1.5 flex items-center justify-between text-[10px] font-bold px-2 py-1 rounded bg-primary-soft">
+          <span id="active-concept-label" class="truncate">Concept</span>
+          <button onclick="clearFilters()" class="ml-1 hover:text-red-600">✕</button>
+        </div>
+      </div>
+
+      <!-- Numbered Tile Grid -->
+      <div id="navigator-grid" class="p-2.5 overflow-y-auto custom-scroll grid grid-cols-7 sm:grid-cols-10 lg:grid-cols-6 gap-1.5 flex-1 content-start">
+        <!-- Tiles injected via JS -->
+      </div>
+
+      <!-- Sidebar Footer: Mode Toggle & Reset -->
+      <div class="p-2.5 border-t border-theme bg-subtle rounded-b-xl flex flex-col gap-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold">Mode:</span>
+          <div class="inline-flex rounded-md overflow-hidden border border-theme">
+            <button id="mode-study-btn" onclick="setMode('study')" class="px-2.5 py-1 font-bold bg-primary text-white">Study</button>
+            <button id="mode-exam-btn" onclick="setMode('exam')" class="px-2.5 py-1 font-bold bg-card text-main">Exam</button>
+          </div>
+        </div>
+        <button onclick="resetExamPrompt()" class="w-full text-[11px] font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 border border-red-200 dark:border-red-900 rounded py-1 transition">
+          Reset All Answers
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER: MINI VERTICAL SCROLLER + MAIN QUESTION CARD -->
+    <div class="flex-1 flex gap-2 min-w-0">
+
+      <!-- SMLE-Style Vertical Mini-Scroller -->
+      <div id="mini-scroller" class="hidden xl:flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[calc(100vh-140px)] pr-1 no-print shrink-0">
+        <!-- Mini tabs injected via JS -->
+      </div>
+
+      <!-- MAIN QUESTION PANE -->
+      <main class="flex-1 bg-card border rounded-xl shadow-sm flex flex-col min-w-0 max-h-[calc(100vh-140px)]">
+        <!-- Question Top Meta -->
+        <div class="px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 border-b border-theme">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-badge-num" class="bg-primary text-xs font-extrabold px-2.5 py-1 rounded-md">Q1</span>
+            <span id="q-badge-topic" class="bg-primary-soft text-xs font-bold px-2.5 py-1 rounded-md">Lecture 1: Hypothesis Testing</span>
+            <span id="q-badge-flag" class="hidden bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-2 py-0.5 rounded-md">⚑ Flagged</span>
+          </div>
+          <div class="text-[11px] text-muted hidden sm:block">
+            Tip: Right-click an option (or click ✕) to strike out distractors • Keys: A–D, ←/→, F
+          </div>
+        </div>
+
+        <!-- Scrollable Question Stem & Options -->
+        <div class="p-4 sm:p-6 overflow-y-auto custom-scroll flex-1">
+          <div id="q-stem" class="text-base sm:text-lg font-semibold leading-relaxed mb-4"></div>
+          <div id="q-table" class="mb-4 overflow-x-auto"></div>
+
+          <!-- 4 Options -->
+          <div id="q-options" class="flex flex-col gap-2.5 max-w-4xl"></div>
+
+          <!-- Manual Toggle Rationale Button -->
+          <div id="rationale-manual-wrap" class="hidden mt-4 max-w-4xl">
+            <button onclick="revealCurrentRationale()" class="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg bg-primary text-white shadow hover:opacity-90 transition">
+              💡 Show Rationale &amp; Distractor Analysis
+            </button>
+          </div>
+
+          <!-- Smart Study Mode Rationale Box -->
+          <div id="rationale-box" class="hidden mt-5 p-4 rounded-xl border-2 border-theme bg-subtle max-w-4xl q-animate">
+            <div class="flex items-center gap-2 mb-2">
+              <span id="rationale-icon" class="text-lg"></span>
+              <span id="rationale-title" class="font-extrabold text-sm"></span>
+              <span id="rationale-bloom" class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-soft">Recall</span>
+            </div>
+            <div id="rationale-body" class="space-y-2 text-xs sm:text-sm leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Quick Utility Strip inside card -->
+        <div class="px-4 sm:px-6 py-2 border-t border-theme bg-subtle flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openModal('calc-modal')" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-md border border-theme bg-card hover:border-slate-400 shadow-sm transition">
+              🧮 Calculator &amp; n-Helper
+            </button>
+            <button onclick="openModal('ref-modal')" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-md border border-theme bg-card hover:border-slate-400 shadow-sm transition">
+              📋 Quick Reference Sheet
+            </button>
+            <button onclick="openMappingModal()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-md border border-theme bg-card hover:border-slate-400 shadow-sm transition">
+              🗺️ Concept Map
+            </button>
+            <button onclick="clearCurrentSelection()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-md border border-theme bg-card hover:border-red-400 hover:text-red-600 shadow-sm transition">
+              ↺ Clear Selection
+            </button>
+          </div>
+          <div class="text-xs text-muted font-medium" id="q-status-line">Unattempted</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (SMLE STYLE) + BRANDING & COPYRIGHT -->
+  <footer class="bg-header text-white sticky bottom-0 z-20 shadow-lg no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold">☰ Grid</button>
+        <button onclick="openModal('help-modal')" class="p-2 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold" title="Keyboard Shortcuts & Help">?</button>
+        <span class="hidden md:inline text-xs opacity-80">Shortcuts: <kbd class="px-1.5 py-0.5 bg-white/15 rounded">A-D</kbd> Answer • <kbd class="px-1.5 py-0.5 bg-white/15 rounded">←/→</kbd> Move • <kbd class="px-1.5 py-0.5 bg-white/15 rounded">F</kbd> Flag</span>
+      </div>
+
+      <!-- Center: Made with Beating Dancing Heart + Copyright -->
+      <div class="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-[11px] opacity-95">
+        <div class="flex items-center font-semibold">
+          <span>Made with</span>
+          <span class="heart-stage" aria-label="beating heart">
+            <span class="beating-dancing-heart">❤</span>
+            <span class="mini-heart" style="--hx:-14px; --hr:-20deg; animation-delay:0s;">❤</span>
+            <span class="mini-heart" style="--hx:12px; --hr:18deg; animation-delay:0.45s;">❤</span>
+            <span class="mini-heart" style="--hx:-6px; --hr:12deg; animation-delay:0.9s;">❤</span>
+            <span class="mini-heart" style="--hx:16px; --hr:-15deg; animation-delay:1.35s;">❤</span>
+          </span>
+          <span>by <strong class="text-amber-300">Amer Al-Sharif</strong></span>
+        </div>
+        <span class="hidden sm:inline opacity-40">|</span>
+        <span class="opacity-80">&copy; 2026 Amer Al-Sharif. All Rights Reserved.</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-flag" onclick="toggleFlag()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-md font-bold text-xs sm:text-sm bg-white/15 hover:bg-amber-500 transition">
+          ⚑ <span id="flag-btn-label">Flag</span>
+        </button>
+        <button onclick="prevQuestion()" class="px-3 sm:px-5 py-1.5 rounded-md font-bold text-xs sm:text-sm bg-primary hover:opacity-90 transition">
+          &lt; Back
+        </button>
+        <button onclick="nextQuestion()" class="px-3 sm:px-5 py-1.5 rounded-md font-bold text-xs sm:text-sm bg-primary hover:opacity-90 transition">
+          Next &gt;
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRO POMODORO TIMER MODAL -->
+  <div id="pomodoro-modal" class="fixed inset-0 bg-black/60 glass-modal z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden q-animate">
+      <div class="bg-header text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">🍅 Pro Pomodoro Focus Timer</h3>
+        <button onclick="closeModal('pomodoro-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-center">
+        <!-- Phase Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+          <button id="pomo-tab-focus" onclick="setPomoPhase('focus')" class="py-1.5 rounded-lg bg-primary text-white transition">Focus</button>
+          <button id="pomo-tab-short" onclick="setPomoPhase('short')" class="py-1.5 rounded-lg bg-subtle border border-theme transition">Short Break</button>
+          <button id="pomo-tab-long" onclick="setPomoPhase('long')" class="py-1.5 rounded-lg bg-subtle border border-theme transition">Long Break</button>
+        </div>
+
+        <!-- Circular / Large Clock Display -->
+        <div class="py-4 px-2 rounded-2xl bg-subtle border border-theme">
+          <div id="pomo-phase-label" class="text-[11px] uppercase tracking-widest font-bold text-muted mb-1">Deep Focus Session</div>
+          <div id="pomo-display" class="text-5xl font-mono font-extrabold tabular-nums tracking-tight">25:00</div>
+          <div class="mt-2 text-xs text-muted font-semibold">Completed Cycles: <span id="pomo-cycles" class="text-primary font-extrabold">0</span></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-center gap-2">
+          <button id="pomo-start-btn" onclick="togglePomo()" class="flex-1 bg-primary font-bold py-2.5 rounded-xl text-sm shadow hover:opacity-90 transition">▶ Start</button>
+          <button onclick="resetPomo()" class="px-4 py-2.5 rounded-xl border border-theme bg-subtle font-bold text-sm hover:border-slate-400 transition">↺ Reset</button>
+        </div>
+
+        <!-- Custom Durations -->
+        <div class="pt-3 border-t border-theme text-left">
+          <div class="text-[11px] font-bold text-muted mb-1.5 uppercase tracking-wide">Custom Durations (minutes)</div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <label class="font-semibold">Focus
+              <input id="pomo-in-focus" type="number" min="1" max="120" value="25" onchange="applyPomoCustom()" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle text-center font-bold" />
+            </label>
+            <label class="font-semibold">Short
+              <input id="pomo-in-short" type="number" min="1" max="60" value="5" onchange="applyPomoCustom()" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle text-center font-bold" />
+            </label>
+            <label class="font-semibold">Long
+              <input id="pomo-in-long" type="number" min="1" max="60" value="15" onchange="applyPomoCustom()" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle text-center font-bold" />
+            </label>
+          </div>
+          <label class="flex items-center gap-2 mt-2.5 text-xs font-semibold cursor-pointer">
+            <input id="pomo-auto-switch" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-600" />
+            <span>Auto-switch phase &amp; play chime alert</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR & SAMPLE SIZE MODAL -->
+  <div id="calc-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-header text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">Calculator &amp; Sample Size Helper</h3>
+        <button onclick="closeModal('calc-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div>
+          <input id="calc-display" type="text" readonly value="0" class="w-full text-right text-2xl font-mono font-bold px-3 py-2 rounded-lg border border-theme bg-subtle mb-2" />
+          <div class="grid grid-cols-4 gap-1.5">
+            <button onclick="calcKey('C')" class="py-2 rounded bg-red-100 text-red-700 font-bold text-sm">C</button>
+            <button onclick="calcKey('sqrt')" class="py-2 rounded bg-subtle border border-theme font-bold text-sm">√</button>
+            <button onclick="calcKey('^2')" class="py-2 rounded bg-subtle border border-theme font-bold text-sm">x²</button>
+            <button onclick="calcKey('/')" class="py-2 rounded bg-primary-soft font-bold text-sm">÷</button>
+            <button onclick="calcKey('7')" class="py-2 rounded bg-card border border-theme font-bold text-sm">7</button>
+            <button onclick="calcKey('8')" class="py-2 rounded bg-card border border-theme font-bold text-sm">8</button>
+            <button onclick="calcKey('9')" class="py-2 rounded bg-card border border-theme font-bold text-sm">9</button>
+            <button onclick="calcKey('*')" class="py-2 rounded bg-primary-soft font-bold text-sm">×</button>
+            <button onclick="calcKey('4')" class="py-2 rounded bg-card border border-theme font-bold text-sm">4</button>
+            <button onclick="calcKey('5')" class="py-2 rounded bg-card border border-theme font-bold text-sm">5</button>
+            <button onclick="calcKey('6')" class="py-2 rounded bg-card border border-theme font-bold text-sm">6</button>
+            <button onclick="calcKey('-')" class="py-2 rounded bg-primary-soft font-bold text-sm">−</button>
+            <button onclick="calcKey('1')" class="py-2 rounded bg-card border border-theme font-bold text-sm">1</button>
+            <button onclick="calcKey('2')" class="py-2 rounded bg-card border border-theme font-bold text-sm">2</button>
+            <button onclick="calcKey('3')" class="py-2 rounded bg-card border border-theme font-bold text-sm">3</button>
+            <button onclick="calcKey('+')" class="py-2 rounded bg-primary-soft font-bold text-sm">+</button>
+            <button onclick="calcKey('0')" class="py-2 rounded bg-card border border-theme font-bold text-sm col-span-2">0</button>
+            <button onclick="calcKey('.')" class="py-2 rounded bg-card border border-theme font-bold text-sm">.</button>
+            <button onclick="calcKey('=')" class="py-2 rounded bg-primary font-bold text-sm">=</button>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-theme">
+          <div class="text-xs font-extrabold mb-2">Sample Size Formula: n = z² × p(1−p) / e²</div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <label>z-score <input id="ss-z" type="number" step="0.01" value="1.96" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle" /></label>
+            <label>p <input id="ss-p" type="number" step="0.01" value="0.50" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle" /></label>
+            <label>e (margin) <input id="ss-e" type="number" step="0.01" value="0.05" class="w-full mt-1 px-2 py-1 rounded border border-theme bg-subtle" /></label>
+          </div>
+          <button onclick="calcSampleSize()" class="mt-2 w-full bg-primary text-xs font-bold py-1.5 rounded-md">Calculate &amp; Round Up</button>
+          <div id="ss-result" class="mt-2 text-xs font-bold text-center text-primary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK REFERENCE SHEET MODAL -->
+  <div id="ref-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-header text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">Biostatistics Quick Reference Sheet (UQU)</h3>
+        <button onclick="closeModal('ref-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+        <div>
+          <h4 class="font-extrabold text-sm mb-1 text-primary">1. Choosing a Statistical Test</h4>
+          <table class="stats-table">
+            <thead><tr><th>Design</th><th>Parametric (Normal/Continuous)</th><th>Nonparametric / Ordinal</th></tr></thead>
+            <tbody>
+              <tr><td>1 group vs known value</td><td>One-sample t-test</td><td>Wilcoxon signed-rank (vs median)</td></tr>
+              <tr><td>2 independent groups</td><td>Independent-samples t-test</td><td>Mann-Whitney U test</td></tr>
+              <tr><td>2 related/paired measures</td><td>Paired-samples t-test</td><td>Wilcoxon signed-rank (McNemar if binary)</td></tr>
+              <tr><td>3+ independent groups</td><td>One-way ANOVA</td><td>Kruskal-Wallis H test</td></tr>
+              <tr><td>3+ repeated measures</td><td>Repeated-measures ANOVA</td><td>Friedman test</td></tr>
+              <tr><td>2 categorical variables</td><td>—</td><td>Chi-square (Fisher's exact if sparse 2×2)</td></tr>
+              <tr><td>Correlation (2 variables)</td><td>Pearson's r (linear)</td><td>Spearman's ρ / r<sub>s</sub> (ranked/monotonic)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-3 rounded-lg bg-subtle border border-theme">
+            <h4 class="font-extrabold text-sm mb-1 text-primary">2. Decision Rules &amp; Errors</h4>
+            <ul class="space-y-1 list-disc pl-4">
+              <li><b>p ≤ α (0.05):</b> Reject H<sub>0</sub> (Statistically significant)</li>
+              <li><b>p &gt; α (0.05):</b> Fail to reject H<sub>0</sub> (Not significant)</li>
+              <li><b>Type I Error (α):</b> False positive (reject true H<sub>0</sub>)</li>
+              <li><b>Type II Error (β):</b> False negative (fail to reject false H<sub>0</sub>)</li>
+              <li><b>Power = 1 − β</b> (Common target: ≥ 80%)</li>
+              <li><b>Sample size:</b> Always round UP (e.g., 384.16 → 385)</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-subtle border border-theme">
+            <h4 class="font-extrabold text-sm mb-1 text-primary">3. Levene's Test &amp; Correlation |r|</h4>
+            <ul class="space-y-1 list-disc pl-4">
+              <li><b>Levene p &gt; 0.05:</b> Equal variances assumed (Standard t / Tukey)</li>
+              <li><b>Levene p ≤ 0.05:</b> Unequal variances (Welch ANOVA / Games-Howell)</li>
+              <li><b>|r| 0 to &lt; 0.25:</b> Weak or negligible</li>
+              <li><b>|r| 0.25 to &lt; 0.75:</b> Intermediate</li>
+              <li><b>|r| 0.75 to &lt; 1.00:</b> Strong</li>
+              <li><b>|r| = 1.00:</b> Perfect linear correlation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="help-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-header text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">Shortcuts &amp; Features</h3>
+        <button onclick="closeModal('help-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 text-sm space-y-2">
+        <p><kbd class="px-1.5 py-0.5 border border-theme rounded bg-subtle font-bold">A–D</kbd> or <kbd class="px-1.5 py-0.5 border border-theme rounded bg-subtle font-bold">1–4</kbd> — Select answer option</p>
+        <p><kbd class="px-1.5 py-0.5 border border-theme rounded bg-subtle font-bold">←</kbd> / <kbd class="px-1.5 py-0.5 border border-theme rounded bg-subtle font-bold">→</kbd> — Previous / Next question</p>
+        <p><kbd class="px-1.5 py-0.5 border border-theme rounded bg-subtle font-bold">F</kbd> — Flag / Unflag current question</p>
+        <p><b>Right-click</b> any answer option (or tap the <b>✕</b> button) to strike out distractors.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS & ANALYTICS MODAL -->
+  <div id="results-modal" class="fixed inset-0 bg-black/70 glass-modal z-50 hidden items-center justify-center p-4">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-header text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg">Exam Results &amp; Performance Analytics</h3>
+          <p class="text-xs opacity-80">UQU Nursing Biostatistics (1448H–2026) — 200 MCQs</p>
+        </div>
+        <button onclick="closeModal('results-modal')" class="text-white/80 hover:text-white font-bold text-xl leading-none no-print">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-subtle border border-theme">
+            <div class="text-xs text-muted font-semibold">Score</div>
+            <div id="res-score" class="text-2xl font-extrabold text-primary">0 / 200</div>
+          </div>
+          <div class="p-3 rounded-xl bg-subtle border border-theme">
+            <div class="text-xs text-muted font-semibold">Percentage</div>
+            <div id="res-pct" class="text-2xl font-extrabold">0%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-subtle border border-theme">
+            <div class="text-xs text-muted font-semibold">Grade</div>
+            <div id="res-grade" class="text-2xl font-extrabold">—</div>
+          </div>
+          <div class="p-3 rounded-xl bg-subtle border border-theme">
+            <div class="text-xs text-muted font-semibold">Flagged</div>
+            <div id="res-flagged" class="text-2xl font-extrabold text-amber-500">0</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm mb-2 text-primary">Per-Lecture Performance Breakdown</h4>
+          <div id="res-breakdown" class="space-y-2.5"></div>
+        </div>
+
+        <div class="pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="reviewMode('incorrect')" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow transition">Review Missed</button>
+            <button onclick="reviewMode('all')" class="px-3 py-2 rounded-lg bg-primary font-bold text-xs shadow hover:opacity-90 transition">Review All</button>
+            <button onclick="exportCSV()" class="px-3 py-2 rounded-lg border border-theme bg-subtle font-bold text-xs hover:border-slate-400 transition">⬇ Export CSV</button>
+            <button onclick="window.print()" class="px-3 py-2 rounded-lg border border-theme bg-subtle font-bold text-xs hover:border-slate-400 transition">🖨 Print Report</button>
+          </div>
+          <button onclick="retakeExam()" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-900 font-bold text-xs shadow transition">↺ Retake Exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHUFFLE RULES MODAL -->
+  <div id="shuffle-modal" class="fixed inset-0 bg-black/60 glass-modal z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden q-animate">
+      <div class="bg-header text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">🔀 Shuffle Rules &amp; Order Controls</h3>
+        <button onclick="closeModal('shuffle-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm">
+        <label class="flex items-center justify-between p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <div>
+            <div class="font-bold">Shuffle Question Order</div>
+            <div class="text-[11px] text-muted">Fisher-Yates shuffle keeping original Q# IDs</div>
+          </div>
+          <input id="shf-questions" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <label class="flex items-center justify-between p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <div>
+            <div class="font-bold">Shuffle Answer Options (A/B/C/D)</div>
+            <div class="text-[11px] text-muted">Independently per question with auto-remapped key</div>
+          </div>
+          <input id="shf-options" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <div class="p-2.5 rounded-lg bg-subtle border border-theme">
+          <div class="font-bold mb-1.5">Question Shuffle Scope</div>
+          <div class="flex flex-col gap-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="shf-scope" value="full" checked class="accent-emerald-600" />
+              <span><b>Full Random Mix</b> (all 200 questions mixed)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="shf-scope" value="lecture" class="accent-emerald-600" />
+              <span><b>Shuffle by Lecture Block</b> (grouped L1 → L6)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2 rounded-lg bg-subtle border border-theme cursor-pointer text-xs">
+            <input id="shf-pin-flagged" type="checkbox" class="w-3.5 h-3.5 accent-amber-500" />
+            <span class="font-semibold">Pin Flagged Qs</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-lg bg-subtle border border-theme cursor-pointer text-xs">
+            <input id="shf-unattempted-only" type="checkbox" class="w-3.5 h-3.5 accent-emerald-600" />
+            <span class="font-semibold">Unattempted Only</span>
+          </label>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="applyShuffleRules()" class="flex-1 bg-primary font-bold py-2 rounded-lg text-xs shadow hover:opacity-90 transition">Apply Shuffle</button>
+          <button onclick="resetQuestionOrder()" class="px-3 py-2 rounded-lg border border-theme bg-subtle font-bold text-xs hover:border-slate-400 transition">Reset 1–200</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RATIONALE RULES MODAL -->
+  <div id="rationale-modal" class="fixed inset-0 bg-black/60 glass-modal z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden q-animate">
+      <div class="bg-header text-white px-5 py-3 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm">💡 Rationale Display Rules</h3>
+        <button onclick="closeModal('rationale-modal')" class="text-white/80 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-2.5 text-xs sm:text-sm">
+        <p class="text-xs text-muted mb-2">Choose when rationales and distractor breakdowns appear:</p>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <input type="radio" name="rat-rule" value="immediate" checked onchange="setRationaleRule(this.value)" class="mt-0.5 accent-emerald-600" />
+          <div><div class="font-bold">Immediate</div><div class="text-[11px] text-muted">Show immediately after selecting an option</div></div>
+        </label>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <input type="radio" name="rat-rule" value="incorrect" onchange="setRationaleRule(this.value)" class="mt-0.5 accent-emerald-600" />
+          <div><div class="font-bold">On Incorrect Only</div><div class="text-[11px] text-muted">Reveal rationale only when you answer incorrectly</div></div>
+        </label>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <input type="radio" name="rat-rule" value="manual" onchange="setRationaleRule(this.value)" class="mt-0.5 accent-emerald-600" />
+          <div><div class="font-bold">Manual Toggle</div><div class="text-[11px] text-muted">Always hide behind a "Show Rationale" button</div></div>
+        </label>
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-subtle border border-theme cursor-pointer">
+          <input type="radio" name="rat-rule" value="end" onchange="setRationaleRule(this.value)" class="mt-0.5 accent-emerald-600" />
+          <div><div class="font-bold">After Submit / Exam End</div><div class="text-[11px] text-muted">Hide all rationales until you click Finish Exam</div></div>
+        </label>
+        <button onclick="closeModal('rationale-modal')" class="w-full mt-2 bg-primary font-bold py-2 rounded-lg text-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURRICULUM & CONCEPT MAPPING MODAL -->
+  <div id="mapping-modal" class="fixed inset-0 bg-black/65 glass-modal z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-card border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden q-animate">
+      <div class="bg-header text-white px-5 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-sm">🗺️ Curriculum Blueprint &amp; Concept Mapping</h3>
+          <p class="text-[11px] opacity-80">Click any concept or lecture card to filter the navigator directly to those questions.</p>
+        </div>
+        <button onclick="closeModal('mapping-modal')" class="text-white/80 hover:text-white font-bold text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 text-xs">
+        <div>
+          <h4 class="font-extrabold text-sm mb-2 text-primary">1. Lecture Blueprint &amp; PDF Exam Weights</h4>
+          <div id="map-lectures" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-sm mb-2 text-primary">2. Cognitive Domain (Bloom's Level)</h4>
+          <div id="map-bloom" class="grid sm:grid-cols-3 gap-2.5"></div>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-sm mb-2 text-primary">3. High-Yield Slide Topic Heatmap (14 Concepts)</h4>
+          <div id="map-concepts" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============================================================================
+// 200 COMPLETE, UNIQUE, EXAM-LEVEL BIOSTATISTICS MCQs (UQU 1448H-2026)
+// ============================================================================
+const TOPICS = {
+  L1: "L1: Hypothesis Testing & Sample Size",
+  L2: "L2: Data Management in Software",
+  L3: "L3: Comparing Means — t-tests",
+  L4: "L4: Comparing Means — ANOVA",
+  L5: "L5: Nonparametric & Chi-Square",
+  L6: "L6: Correlation (Pearson & Spearman)"
+};
+
+const QUESTIONS = [
+  // ==================== LECTURE 1: HYPOTHESIS TESTING & SAMPLE SIZE (30 MCQs) ====================
+  { id:1, topic:"L1", q:"Which statement represents the null hypothesis (H₀) in hypothesis testing?", opts:["There is a statistically significant difference between groups","There is no difference, no change, or no association","The new treatment always improves outcomes","The sample mean is always greater than the population mean"], a:1, r:"The null hypothesis (H₀) states no difference, no change, or no association, and it is the statement we test against." },
+  { id:2, topic:"L1", q:"When must research hypotheses (H₀ and Hₐ) be written?", opts:["After calculating the p-value","After publishing the results","Before looking at the study results","Only when the sample size exceeds 100"], a:2, r:"Hypotheses must cover all possibilities and be written before looking at the results." },
+  { id:3, topic:"L1", q:"A study asks: 'Does a new drug lower mean blood pressure?' What is the alternative hypothesis (Hₐ)?", opts:["The new drug does not lower mean blood pressure","The new drug lowers mean blood pressure","The new drug has no effect on blood pressure","Mean blood pressure equals zero"], a:1, r:"Hₐ matches the research question proposing a difference, change, or association." },
+  { id:4, topic:"L1", q:"Which symbol is used to summarize a population mean in a hypothesis statement?", opts:["p","μ","r","β"], a:1, r:"μ represents the population mean, while p represents a proportion/percentage." },
+  { id:5, topic:"L1", q:"Which symbol represents a population proportion or percentage in a hypothesis?", opts:["μ","s","p","α"], a:2, r:"p denotes the population proportion or percentage (e.g., % of patients vaccinated)." },
+  { id:6, topic:"L1", q:"Which example best illustrates a 'rate' outcome summary?", opts:["Mean pain score of 4.2","78% of patients vaccinated","Fall rate per 1,000 patient-days","Age in years"], a:2, r:"A rate expresses events relative to person-time, such as fall rate per 1,000 patient-days." },
+  { id:7, topic:"L1", q:"Which wording makes a hypothesis clearer and more specific?", opts:["Recovery is longer","The mean recovery time is greater than 8.2 weeks","Patients feel better soon","Pain changes sometimes"], a:1, r:"A good hypothesis names the outcome summary (e.g., mean recovery time) and comparison value." },
+  { id:8, topic:"L1", q:"Which alternative hypothesis indicates a TWO-tailed test?", opts:["Ha: μ > μ₀","Ha: p < p₀","Ha: The program changes vaccination uptake","Ha: The protocol reduces infection rate"], a:2, r:"Two-tailed tests look for any change in either direction (using words like 'changes' or 'affects')." },
+  { id:9, topic:"L1", q:"A wound-care protocol is tested to see if it REDUCES infection rate (Hₐ: p < p₀). Which test is appropriate?", opts:["One-tailed test","Two-tailed test","Paired chi-square","No test is needed"], a:0, r:"Because a specific direction ('reduces', '<') is stated, a one-tailed test is used." },
+  { id:10, topic:"L1", q:"In a two-tailed test with α = 0.05, how is the significance level divided between the two tails?", opts:["0.05 in each tail","0.025 (α/2) in each tail","0.01 in each tail","0.04 in the upper tail and 0.01 in the lower"], a:1, r:"In a two-tailed test, α is split equally as α/2 in each tail." },
+  { id:11, topic:"L1", q:"A nurse tests whether shift length AFFECTS nurses' stress scores (Hₐ: μ ≠ μ₀). This is a:", opts:["One-tailed test","Two-tailed test","Sample size test","Correlation-only test"], a:1, r:"The word 'affects' does not specify direction (increase or decrease), so it is two-tailed (≠)." },
+  { id:12, topic:"L1", q:"A new teaching method is hypothesized to INCREASE exam scores (Hₐ: μ > μ₀). This is:", opts:["Left-tailed test","One-tailed test","Two-tailed test","Non-directional test"], a:1, r:"'Increases' specifies one direction (>), making it a one-tailed test." },
+  { id:13, topic:"L1", q:"What is the FIRST step in the five-step hypothesis testing process?", opts:["Calculate the p-value","Choose α = 0.05","State H₀ and Hₐ","Interpret in clinical context"], a:2, r:"The 5 steps are: (1) State H₀ and Hₐ, (2) Choose α, (3) Select test, (4) Calculate test statistic & p-value, (5) Decide and interpret." },
+  { id:14, topic:"L1", q:"What does a significance level of α = 0.05 mean?", opts:["There is a 95% chance H₀ is true","We accept a 5% risk of rejecting H₀ when H₀ is actually true","Only 5% of patients benefited","The p-value must equal 0.05"], a:1, r:"α is the acceptable risk of a Type I error (false positive): rejecting a true H₀." },
+  { id:15, topic:"L1", q:"Which of the following is the STRICTEST common significance level requiring the strongest evidence to reject H₀?", opts:["α = 0.10","α = 0.05","α = 0.01","α = 0.50"], a:2, r:"Smaller α (like 0.01) means stricter evidence is needed before rejecting H₀." },
+  { id:16, topic:"L1", q:"What question does a p-value answer?", opts:["What is the probability that H₀ is true?","If H₀ were true, how surprising is our sample result?","What percentage of patients recovered?","How large is the sample size?"], a:1, r:"The p-value measures how surprising/unusual the sample result is assuming H₀ is true." },
+  { id:17, topic:"L1", q:"If α = 0.05 and p = 0.032, what is the correct decision?", opts:["Fail to reject H₀; not significant","Reject H₀; statistically significant","Accept H₀ as proven true","Increase α to 0.10"], a:1, r:"Because p (0.032) ≤ α (0.05), we reject H₀ and conclude the result is statistically significant." },
+  { id:18, topic:"L1", q:"If α = 0.05 and p = 0.068, what is the recommended statistical wording?", opts:["Accept H₀","Reject H₀","Fail to reject H₀","H₀ is proven 100% true"], a:2, r:"When p > α, the recommended wording is 'fail to reject H₀' rather than 'accept H₀'." },
+  { id:19, topic:"L1", q:"Which statement about p-values is TRUE?", opts:["The p-value is the probability that H₀ is true","A large p-value means there is not enough evidence against H₀","A p-value of 0.08 proves the treatment harms patients","p-values can be negative"], a:1, r:"A large p-value indicates the result is not unusual under H₀, so there is insufficient evidence against H₀." },
+  { id:20, topic:"L1", q:"What is a Type I error (α)?", opts:["Failing to reject H₀ when H₀ is false","Rejecting H₀ when H₀ is actually true (false positive)","Correctly rejecting a false H₀","Using a sample that is too large"], a:1, r:"Type I error is a false positive: concluding an effect exists when H₀ is actually true." },
+  { id:21, topic:"L1", q:"In testing a new dressing for pressure injury prevention, concluding the dressing works when it truly does NOT is a:", opts:["Type I error (false positive)","Type II error (false negative)","Statistical power","Sampling frame"], a:0, r:"Concluding the dressing works when it truly does not is a Type I error, causing unnecessary cost and workload." },
+  { id:22, topic:"L1", q:"Concluding there is not enough evidence that a dressing works when it TRULY DOES work is a:", opts:["Type I error (α)","Type II error (β, false negative)","Correct decision","Margin of error"], a:1, r:"Missing a real effect is a Type II error (β, false negative), so patients may miss a useful intervention." },
+  { id:23, topic:"L1", q:"How is statistical power calculated?", opts:["1 − α","1 − β","α + β","p / α"], a:1, r:"Power = 1 − β, the probability of detecting a real effect when it truly exists." },
+  { id:24, topic:"L1", q:"What is the common target level for statistical power in nursing research?", opts:["20%","50%","80% or higher","5%"], a:2, r:"A common target is 80% power or higher to reduce the risk of Type II error." },
+  { id:25, topic:"L1", q:"Which effect size measure is commonly used for differences between two means?", opts:["Pearson's r","Cohen's d","Chi-square","Degrees of freedom"], a:1, r:"Cohen's d measures the magnitude of difference between means; r is for correlation; OR/RR are for associations." },
+  { id:26, topic:"L1", q:"Which action helps researchers INCREASE statistical power?", opts:["Decrease sample size","Increase measurement error","Increase sample size and use reliable tools","Choose an overly vague protocol"], a:2, r:"Power increases with larger sample size, reduced measurement error, larger effect size, and suitable α/test." },
+  { id:27, topic:"L1", q:"What is the main risk of a sample size that is TOO SMALL?", opts:["Wasting money and resources","Missing a real effect (Type II error)","Always getting a significant p-value","Eliminating variability"], a:1, r:"Too small a sample reduces power and risks missing a real effect (Type II error)." },
+  { id:28, topic:"L1", q:"Required sample size (n) INCREASES when:", opts:["Confidence level is lower","Margin of error is larger","Outcome is more variable and desired power is higher","Confidence interval is wider"], a:2, r:"Higher confidence, smaller margin of error, more variability, and higher power all require a larger sample size." },
+  { id:29, topic:"L1", q:"When estimating a single proportion with unknown expected proportion (p̂), what value of p̂ is used?", opts:["0.10","0.25","0.50","0.95"], a:2, r:"When p̂ is unknown, 0.50 is used as the most conservative estimate." },
+  { id:30, topic:"L1", q:"In the nursing hand-hygiene example, the sample size formula gave n = 384.16. What should the final required sample size be?", opts:["384 students","385 students","380 students","400 students"], a:1, r:"Always round sample size UP, not down, so 384.16 becomes 385 students." },
+
+  // ==================== LECTURE 2: DATA MANAGEMENT IN SOFTWARE (30 MCQs) ====================
+  { id:31, topic:"L2", q:"In a structured statistical data file, what does each ROW represent?", opts:["A variable","A single participant/case","A summary total","A codebook label"], a:1, r:"ROW = case (one participant/patient per row)." },
+  { id:32, topic:"L2", q:"In a structured statistical data file, what does each COLUMN represent?", opts:["A participant","A variable / characteristic","A cell value","A missing value note"], a:1, r:"COLUMN = variable (one characteristic per column)." },
+  { id:33, topic:"L2", q:"Which item should be AVOIDED inside the data area of an Excel entry sheet?", opts:["Variable names in row 1","Numeric codes for categories","Merged cells, subtotals, and blank rows","One value per cell"], a:2, r:"Avoid merged cells, subtotals, blank rows, and comments inside the data area." },
+  { id:34, topic:"L2", q:"What is the main difference between a dataset and a codebook?", opts:["They are identical files","The dataset holds actual values; the codebook defines meanings, labels, and missing-value rules","The codebook is used only for graphs","The dataset is never used in SPSS"], a:1, r:"Dataset = actual participant values; Codebook = documentation of variable names, labels, allowed values, and missing rules." },
+  { id:35, topic:"L2", q:"Which copy of a data file should NEVER be edited directly?", opts:["Working file","Clean file","Raw (original) file","Codebook sheet"], a:2, r:"Always keep an unchanged, read-only Raw copy; edit only the Working copy with a cleaning log." },
+  { id:36, topic:"L2", q:"Which of the following is the BEST variable name following recommended conventions?", opts:["Blood Pressure systolic","1gender","pain-score","bp_systolic"], a:3, r:"Recommended pattern: lowercase + underscores, no spaces, no starting numbers, no symbols like hyphens." },
+  { id:37, topic:"L2", q:"Why is the variable name '1gender' NOT recommended?", opts:["It is too long","It starts with a number","It uses lowercase letters","It has an underscore"], a:1, r:"Variable names should not start with a number." },
+  { id:38, topic:"L2", q:"Which measurement level consists of categories with NO meaningful order (e.g., blood group, hospital ward)?", opts:["Nominal","Ordinal","Interval","Ratio"], a:0, r:"Nominal variables have unordered categories and are summarized with frequency and %." },
+  { id:39, topic:"L2", q:"Pain severity coded as 0 = None, 1 = Mild, 2 = Moderate, 3 = Severe is which measurement level?", opts:["Nominal","Ordinal","Interval","Ratio"], a:1, r:"Ordinal categories have a clear order, though distances between levels are not guaranteed equal." },
+  { id:40, topic:"L2", q:"Temperature in degrees Celsius (°C) has equal intervals but NO true zero. It is:", opts:["Nominal","Ordinal","Interval","Ratio"], a:2, r:"Interval level has equal intervals without a true zero (e.g., Temperature °C)." },
+  { id:41, topic:"L2", q:"Age, BMI, pulse, and blood pressure are examples of which measurement level?", opts:["Nominal","Ordinal","Interval","Ratio"], a:3, r:"Ratio variables have equal intervals and a meaningful true zero." },
+  { id:42, topic:"L2", q:"Coding 'Ward' as 1 = Medical, 2 = Surgical, 3 = Maternity means:", opts:["Maternity is three times Medical","The variable is now continuous","The numbers are only labels for categories","You should report the mean ward"], a:2, r:"Coding a nominal variable as 1, 2, 3 does NOT make it continuous; numbers are just labels." },
+  { id:43, topic:"L2", q:"What is the most consistent and analysis-friendly convention for coding binary (Yes/No) variables?", opts:["1 = No, 2 = Yes","0 = No, 1 = Yes","Yes = 10, No = 0","0 = Missing, 1 = Yes"], a:1, r:"Standard binary coding is 0 = No, 1 = Yes." },
+  { id:44, topic:"L2", q:"Why should you NEVER code missing data as 0 for a variable where 0 = No?", opts:["SPSS rejects zeros","0 already has a real meaning ('No')","Excel cannot sort zeros","0 makes the file larger"], a:1, r:"Never code missing as 0 when 0 has a real meaning." },
+  { id:45, topic:"L2", q:"How should a 'Select all that apply' (multiple-response) question be entered into a spreadsheet?", opts:["All selected words in one cell","One column per option coded 0 = not selected, 1 = selected","As a single text paragraph","Color-coded cells without numbers"], a:1, r:"Create one column for EACH option (0 = not selected, 1 = selected) so each can be analyzed." },
+  { id:46, topic:"L2", q:"What is the recommended consistent date format for data entry?", opts:["Last Monday","DD/MM text words","YYYY-MM-DD","Month name only"], a:2, r:"Use YYYY-MM-DD consistently so software can calculate derived variables like length_of_stay." },
+  { id:47, topic:"L2", q:"Which of the following is an example of a 'derived variable'?", opts:["Participant's first name","length_of_stay calculated from admission and discharge dates","Phone number","Excel cell color"], a:1, r:"Derived variables (like length_of_stay or age_years) are calculated from actual dates/values." },
+  { id:48, topic:"L2", q:"To protect patient identity in the analysis file, researchers should:", opts:["Include full name and national ID","Use a Study ID only (e.g., NUR001) and store the linkage key separately","Share the identity file with classmates","Use student IDs in the public dataset"], a:1, r:"De-identification keeps direct identifiers out of the analysis file by using Study IDs." },
+  { id:49, topic:"L2", q:"When can codes like 99 ('Not answered') or 88 ('Not applicable') be used?", opts:["For every variable including age up to 100","Only if 99/88 is an impossible value and defined as missing in software","Whenever you want to lower the mean","Never under any circumstance"], a:1, r:"Use 99/88 only if impossible for that variable, and explicitly define them as missing in software." },
+  { id:50, topic:"L2", q:"Which Excel feature can STOP someone from entering vaccinated = 2 or pain_score = 13 during data entry?", opts:["Spell Check","Data Validation","Merge Cells","Cell Coloring"], a:1, r:"Data → Data Validation restricts allowed values/ranges during entry to prevent errors." },
+  { id:51, topic:"L2", q:"In SPSS, which view defines how SPSS understands each column (Name, Type, Values, Missing, Measure)?", opts:["Data View","Variable View","Output View","Syntax View"], a:1, r:"Variable View defines metadata (Type, Label, Values, Missing, Measure) before analysis." },
+  { id:52, topic:"L2", q:"A common student error in SPSS is:", opts:["Freezing the header row","Entering 1/2 codes but forgetting to add value labels","Keeping a backup copy","Using lowercase names"], a:1, r:"Entering numeric codes without adding value labels makes output hard to interpret." },
+  { id:53, topic:"L2", q:"What is the FIRST step in the systematic data cleaning workflow?", opts:["Delete unusual values","Backup (keep raw read-only)","Run ANOVA","Document in log"], a:1, r:"Workflow: 1. Backup, 2. Structure, 3. Detect, 4. Verify, 5. Correct/flag, 6. Document." },
+  { id:54, topic:"L2", q:"What does data cleaning NOT mean?", opts:["Checking for duplicates","Verifying against the original form","Changing values to make results 'better' or overwriting the raw file","Recording decisions in a cleaning log"], a:2, r:"Never alter values to improve results or overwrite the raw file." },
+  { id:55, topic:"L2", q:"When are two rows with the same Study ID NOT accidental duplicates?", opts:["When they were entered twice by mistake","When the study intentionally records repeated visits/time points","When they have different pain scores by typo","When Excel highlights them"], a:1, r:"Planned repeated measurements are NOT accidental duplicates." },
+  { id:56, topic:"L2", q:"Checking whether age = 180 or pain_score = 13 is an example of a:", opts:["Range check","Logic check","Reverse scoring","Codebook merge"], a:0, r:"Range check asks: 'Is this single value possible/within allowed limits?'" },
+  { id:57, topic:"L2", q:"Checking whether discharge_date < admission_date or vaccinated = 1 with blank vaccine_date is a:", opts:["Range check","Logical consistency check","Data validation list","Duplicate check"], a:1, r:"Logic check compares two or more variables: 'Do these values make sense together?'" },
+  { id:58, topic:"L2", q:"A dataset shows BMI values of 24.5, 25.2, 26.0, 72.0, and 720. How should you handle them?", opts:["Automatically delete both 72 and 720","Verify original source: 72 may be clinically real, while 720 is almost certainly an entry/unit error","Replace both with 0","Average them together"], a:1, r:"Extreme does not always equal wrong: verify the source before deciding." },
+  { id:59, topic:"L2", q:"If an unusual value CANNOT be verified against the original source, what should you do?", opts:["Guess the most likely number","Do not invent a replacement; flag or set missing per protocol and document why","Delete the entire participant row silently","Change it to the sample mean without logging"], a:1, r:"Never invent unverified values; flag or set missing and document the decision." },
+  { id:60, topic:"L2", q:"On a 5-point Likert scale (1–5), what is the reversed score for a negatively worded item originally scored as 2?", opts:["2","3","4","5"], a:2, r:"For a 1–5 scale: reversed score = 6 − original score. Thus 6 − 2 = 4." },
+
+  // ==================== LECTURE 3: COMPARING MEANS PART 1 — T-TESTS (40 MCQs) ====================
+  { id:61, topic:"L3", q:"In research, the dependent variable is also called the:", opts:["Explanatory variable","Cause variable","Outcome, endpoint, or response variable","Control group"], a:2, r:"The dependent variable is the outcome/response potentially influenced by the independent variable." },
+  { id:62, topic:"L3", q:"A nurse studies whether individual vs. group dietary advice influences compliance with nutritional guidelines. What is the INDEPENDENT variable?", opts:["Compliance with guidelines","Type of dietary advice","Blood pressure","Nurse's age"], a:1, r:"Type of dietary advice is the explanatory (independent) variable influencing compliance (dependent)." },
+  { id:63, topic:"L3", q:"Which outcome variable type is REQUIRED for any t-test?", opts:["Binary (Yes/No)","Nominal category","Quantitative / continuous score or measurement","Text/string"], a:2, r:"t-tests require a quantitative/continuous dependent variable (e.g., BP, BMI, pain score, knowledge score)." },
+  { id:64, topic:"L3", q:"For which outcome should a t-test NOT be used?", opts:["Mean hemoglobin level","Knowledge score (0–100)","Infected / not infected (Yes/No)","Pain score (0–10)"], a:2, r:"A t-test is not used when the outcome is categorical such as yes/no or infected/not infected." },
+  { id:65, topic:"L3", q:"Which t-test compares a single group's mean with a known or hypothesized reference value?", opts:["Paired t-test","Independent-samples t-test","One-sample t-test","One-way ANOVA"], a:2, r:"One-sample t-test compares one sample mean with a fixed/known test value (e.g., passing score 75)." },
+  { id:66, topic:"L3", q:"Which t-test compares the mean of the SAME people measured twice (before and after)?", opts:["One-sample t-test","Paired/dependent t-test","Independent-samples t-test","Chi-square test"], a:1, r:"Paired/dependent t-test is for the same people measured twice or matched pairs." },
+  { id:67, topic:"L3", q:"Which t-test compares the means of TWO separate, unrelated groups (e.g., Simulation vs. Lecture)?", opts:["One-sample t-test","Paired t-test","Independent-samples t-test","Repeated-measures ANOVA"], a:2, r:"Independent-samples t-test compares two separate groups where each participant belongs to only one group." },
+  { id:68, topic:"L3", q:"Which key question distinguishes a paired t-test from an independent-samples t-test?", opts:["Is the sample size > 30?","Are the two means from the same people or from different people?","Is α = 0.05?","Is the outcome measured in mmHg?"], a:1, r:"Same people / matched pairs = paired t-test; different people = independent t-test." },
+  { id:69, topic:"L3", q:"Which assumption applies ONLY to the independent-samples t-test (among the 4 main t-test assumptions)?", opts:["Continuous dependent variable","Independence of observations","Approximate normality","Equal variances between the two groups"], a:3, r:"Equal variances (checked by Levene's test) applies to the independent-samples t-test." },
+  { id:70, topic:"L3", q:"What does 'Independence' mean as an assumption of t-tests?", opts:["Groups must have equal means","One patient's score should not influence or determine another patient's score","All scores must be identical","Sample size must be odd"], a:1, r:"Independence means observations do not influence each other." },
+  { id:71, topic:"L3", q:"In SPSS output, what does 'df' (degrees of freedom) represent?", opts:["Data file","The number of values free to vary in the calculation","Difference in frequency","Distribution factor"], a:1, r:"df reflects the number of values free to vary and how much information is available to estimate variability." },
+  { id:72, topic:"L3", q:"A one-sample t-test with N = 40 compares knowledge score against a standard of 75. What is df?", opts:["40","39","38","75"], a:1, r:"For a one-sample t-test, df = N − 1 = 40 − 1 = 39." },
+  { id:73, topic:"L3", q:"In the knowledge score one-sample t-test (Test Value = 75): Mean = 78.40, t(39) = 3.26, p = .002, 95% CI [1.29, 5.51]. What is the conclusion at α = 0.05?", opts:["Fail to reject H₀","Reject H₀; mean score is significantly higher than 75","Mean score equals 75","Test is invalid"], a:1, r:"Since p = .002 < .05, reject H₀. Mean (78.40) is significantly higher than 75." },
+  { id:74, topic:"L3", q:"In the table above, what is the Mean Difference (78.40 − 75)?", opts:["1.29","3.40","5.51","6.60"], a:1, r:"78.40 − 75.00 = 3.40 points." },
+  { id:75, topic:"L3", q:"A sample of 25 patients has mean satisfaction score = 82 (target = 80, SD = 5.5). One-sample t-test gives p = .08. Which t-test was used?", opts:["One-sample t-test","Paired t-test","Independent t-test","Two-way ANOVA"], a:0, r:"Comparing one group's mean (82) to a hospital target (80) uses a one-sample t-test." },
+  { id:76, topic:"L3", q:"In that satisfaction scenario (target = 80), what is the null hypothesis H₀?", opts:["H₀: μ ≠ 80","H₀: μ = 80","H₀: μ > 82","H₀: μ = 25"], a:1, r:"H₀ states the population mean equals the target value: μ = 80." },
+  { id:77, topic:"L3", q:"With p = .08 and α = 0.05 in the satisfaction scenario, what is the result?", opts:["Statistically significant","Not statistically significant","Reject H₀","Mean is definitely lower than 80"], a:1, r:"Because p = .08 > .05, fail to reject H₀; not statistically significant." },
+  { id:78, topic:"L3", q:"Which nursing study design requires a PAIRED t-test?", opts:["Mean waiting time: Clinic A vs Clinic B","Mean BMI: male vs female students","Anxiety score before and after patient teaching in the same patients","Mean knowledge score vs passing standard 75"], a:2, r:"Pre/post measurements on the same patients require a paired t-test." },
+  { id:79, topic:"L3", q:"Two patients matched by similar age and clinical characteristics receive different BP treatments. Which test compares their mean BP?", opts:["One-sample t-test","Paired/dependent t-test","Independent t-test","Pearson correlation"], a:1, r:"Matched pairs are dependent observations analyzed with a paired t-test." },
+  { id:80, topic:"L3", q:"What does a paired t-test actually analyze?", opts:["Two unrelated group variances","The mean of the differences between paired scores","Categorical proportions","Only the post-test score"], a:1, r:"Paired t-test analyzes the mean of the differences (e.g., Before − After)." },
+  { id:81, topic:"L3", q:"Why is pairing beneficial in a pre/post study?", opts:["It doubles the sample size","Each person serves as their own control","It eliminates the need for α","It allows categorical outcomes"], a:1, r:"Each participant serves as their own control, reducing error variability." },
+  { id:82, topic:"L3", q:"What happens if a researcher mistakenly treats pre/post scores from the same people as independent?", opts:["It increases accuracy","It loses useful pairing information and can give the wrong result","Nothing changes","It automatically reduces p to .001"], a:1, r:"Ignoring pairing loses information and can lead to incorrect conclusions." },
+  { id:83, topic:"L3", q:"Twelve postoperative patients rate pain before (M = 6.70) and after (M = 4.80) breathing exercise. What is df for the paired t-test?", opts:["12","11","22","23"], a:1, r:"For a paired t-test, df = N − 1 = 12 − 1 = 11." },
+  { id:84, topic:"L3", q:"In that breathing exercise study, Mean Difference = 1.90, t(11) = 4.39, p = .001. What is the interpretation at α = 0.05?", opts:["No change in pain","Pain scores were significantly lower after the breathing exercise","Pain increased significantly","Sample too small to interpret"], a:1, r:"p = .001 < .05, so pain decreased significantly from 6.70 to 4.80." },
+  { id:85, topic:"L3", q:"Thirty nursing students take a communication test before and after simulation training (p = .004, α = 0.05). What is the dependent variable?", opts:["Simulation training","30 students","Communication skills test score","p-value"], a:2, r:"The outcome measured (dependent variable) is the communication skills test score." },
+  { id:86, topic:"L3", q:"In the communication skills scenario (p = .004, α = 0.05), what decision is made?", opts:["Fail to reject H₀","Reject H₀","Accept H₀","Run Levene's test"], a:1, r:"Since p = .004 < .05, reject H₀." },
+  { id:87, topic:"L3", q:"Which nursing example uses an INDEPENDENT-samples t-test?", opts:["Pain before and after relaxation breathing","Mean waiting time in Clinic A vs. Clinic B","Satisfaction score vs. hospital target of 80","Post-test vs. pre-test in the same cohort"], a:1, r:"Clinic A and Clinic B are two separate, unrelated groups." },
+  { id:88, topic:"L3", q:"What is the purpose of Levene's test in an independent-samples t-test?", opts:["It answers the main research question","It helps decide which SPSS row to read (equal variances assumed vs. not assumed)","It checks if the sample size is large enough","It calculates the mean difference"], a:1, r:"Levene's test checks homogeneity of variances to select the correct t-test row." },
+  { id:89, topic:"L3", q:"If Levene's test Sig. is p = .62 (p > .05), which SPSS row should you read?", opts:["Equal variances assumed","Equal variances not assumed","Both rows averaged","Neither row; use Chi-square"], a:0, r:"When Levene p > .05, variances are not significantly different, so use 'Equal variances assumed'." },
+  { id:90, topic:"L3", q:"If Levene's test Sig. is p = .012 (p ≤ .05), which SPSS row should you read?", opts:["Equal variances assumed","Equal variances not assumed","One-sample row","Paired row"], a:1, r:"When Levene p ≤ .05, variances differ significantly, so use 'Equal variances not assumed'." },
+  { id:91, topic:"L3", q:"Simulation group (N = 28, M = 86.20, SD = 7.50) vs Lecture group (N = 30, M = 80.10, SD = 8.10). What is the Mean Difference?", opts:["5.10","6.10","7.10","8.10"], a:1, r:"86.20 − 80.10 = 6.10 points." },
+  { id:92, topic:"L3", q:"In that independent-samples t-test (N₁ = 28, N₂ = 30), what is df assuming equal variances?", opts:["58","56","57","29"], a:1, r:"df = N₁ + N₂ − 2 = 28 + 30 − 2 = 56." },
+  { id:93, topic:"L3", q:"With Levene p = .62, t(56) = 2.98, p = .004, what should you conclude about Simulation vs. Lecture?", opts:["No significant difference","Simulation group had significantly higher hand hygiene skill scores","Lecture group scored higher","Cannot tell without post-hoc test"], a:1, r:"Since p = .004 < .05, Simulation (86.20) scored significantly higher than Lecture (80.10)." },
+  { id:94, topic:"L3", q:"Which elements should be included when reporting a t-test result?", opts:["Only the p-value","Mean, SD, t, df, p-value (and CI if available) plus plain nursing interpretation","Only the sample size","Only the Levene's test value"], a:1, r:"Complete reporting includes descriptive stats (M, SD), t(df), p, CI if available, and clinical meaning." },
+  { id:95, topic:"L3", q:"Which statement is a COMMON MISTAKE when reporting t-tests?", opts:["Reporting Mean and SD","Reporting only the p-value without Mean and SD","Identifying the outcome variable","Stating df correctly"], a:1, r:"Reporting only the p-value without M and SD hides the size and direction of the difference." },
+  { id:96, topic:"L3", q:"Saying 'there is no relationship' when interpreting a t-test is a mistake because:", opts:["t-tests always find relationships","t-tests compare means, not correlation/relationship","t-tests only use categorical data","Relationships require p < 0.01"], a:1, r:"A t-test compares means between groups or against a reference value." },
+  { id:97, topic:"L3", q:"Mean knowledge score after health education (N = 40) compared to passing score 75 uses:", opts:["One-sample t-test","Paired t-test","Independent t-test","Kruskal-Wallis test"], a:0, r:"Comparing one group mean to a fixed passing standard (75) is a one-sample t-test." },
+  { id:98, topic:"L3", q:"Mean BMI compared between male and female nursing students uses:", opts:["One-sample t-test","Paired t-test","Independent-samples t-test","McNemar's test"], a:2, r:"Male and female students are two separate, unrelated groups." },
+  { id:99, topic:"L3", q:"If 95% CI for the mean difference in an independent t-test is [2.00, 10.20], what does it suggest?", opts:["No difference because 0 is inside","A statistically significant difference because 0 is NOT inside the interval","A negative effect","Invalid sample size"], a:1, r:"Because 0 is outside [2.00, 10.20], the difference is statistically significant at α = 0.05." },
+  { id:100, topic:"L3", q:"Before writing a t-test answer, which checklist item comes FIRST?", opts:["Run Tukey post-hoc","Identify the outcome variable and group/time variable","Draw a scatter plot","Reverse score all items"], a:1, r:"Always first identify the outcome (dependent) variable and the grouping/time variable." },
+
+  // ==================== LECTURE 4: COMPARING MEANS PART 2 — ANOVA (35 MCQs) ====================
+  { id:101, topic:"L4", q:"What does ANOVA stand for?", opts:["Analysis of Nominal Variables","Analysis of Variance","Average Number of Values","Association of Numeric Outcomes"], a:1, r:"ANOVA = Analysis of Variance." },
+  { id:102, topic:"L4", q:"When is ANOVA typically used?", opts:["Comparing 1 group mean to a fixed value","Comparing 2 categorical variables","Comparing the means of 3 or more independent groups on one numeric outcome","Correlating two ordinal variables"], a:2, r:"ANOVA compares means of 3+ groups for one numeric/continuous dependent variable." },
+  { id:103, topic:"L4", q:"What does a significant overall ANOVA F-test tell us?", opts:["Every single pair of groups differs","At least one population mean differs — NOT which specific pair","Which group has the largest SD","That all variances are zero"], a:1, r:"ANOVA only detects whether at least one mean differs; post-hoc tests show which pairs differ." },
+  { id:104, topic:"L4", q:"Studying the effectiveness of 3 types of pain relievers (Aspirin vs. Tylenol vs. Ibuprofen) on continuous pain score uses:", opts:["One-way ANOVA","Two-way ANOVA","Paired t-test","Chi-square"], a:0, r:"There is ONE categorical independent variable (pain reliever) with 3 levels → One-way ANOVA." },
+  { id:105, topic:"L4", q:"Studying pain relief based on BOTH pain reliever (Aspirin vs. Tylenol) AND type of pain (headache vs. back pain) uses:", opts:["One-way ANOVA","Two-way ANOVA","One-sample t-test","Spearman correlation"], a:1, r:"Two categorical independent variables (factors) affecting one continuous DV → Two-way ANOVA." },
+  { id:106, topic:"L4", q:"Another name for One-way ANOVA is:", opts:["Two-factorial ANOVA","Single-factor analysis of variance","Paired ANOVA","Multiple regression"], a:1, r:"One-way ANOVA is called single-factor ANOVA because it has one categorical factor." },
+  { id:107, topic:"L4", q:"What are the TWO sources of variation measured in ANOVA?", opts:["Mean and median","Between-group variation and within-group variation","Alpha and beta","Sample and population"], a:1, r:"ANOVA compares between-group variation (among group means) to within-group variation (random/within each group)." },
+  { id:108, topic:"L4", q:"How is the ANOVA F-statistic ratio defined?", opts:["MS within ÷ MS between","MS between ÷ MS within","Total SS × N","SD₁ ÷ SD₂"], a:1, r:"F = Mean Square BETWEEN groups / Mean Square WITHIN groups." },
+  { id:109, topic:"L4", q:"What does a LARGER F-statistic indicate?", opts:["Less difference between groups","More difference between groups relative to within-group variation","Equal group means","Invalid data"], a:1, r:"Larger F means between-group differences are large relative to within-group variability." },
+  { id:110, topic:"L4", q:"Does a large F-statistic AUTOMATICALLY guarantee statistical significance?", opts:["Yes, always","No; you must check the p-value","Only if N < 10","Only for two-way ANOVA"], a:1, r:"Always check the p-value to determine statistical significance." },
+  { id:111, topic:"L4", q:"Which of the following is NOT one of the three main assumptions of ordinary one-way ANOVA?", opts:["Independent observations","Approximately normal residuals","Homogeneity of variances across groups","Binary (Yes/No) dependent variable"], a:3, r:"ANOVA requires a numeric/continuous outcome, independence, normal residuals, and homogeneity of variances." },
+  { id:112, topic:"L4", q:"How can approximate normality of residuals in ANOVA be checked?", opts:["Q-Q plots, histograms, or Shapiro-Wilk test","McNemar's test","Fisher's exact test","Data Validation"], a:0, r:"Q-Q plots, histograms, and Shapiro-Wilk tests check normality." },
+  { id:113, topic:"L4", q:"Group A has 8 students, Group B has 8 different students, Group C has 8 different students. Which ANOVA design is appropriate?", opts:["Ordinary one-way ANOVA","Repeated-measures ANOVA","Paired t-test","Two-way ANOVA"], a:0, r:"Separate, independent participants in 3+ groups use ordinary one-way ANOVA." },
+  { id:114, topic:"L4", q:"Blood pressure is measured on the SAME patients before treatment, at 4 weeks, and at 8 weeks. Which design is appropriate?", opts:["Ordinary one-way ANOVA","Repeated-measures ANOVA","Independent t-test","Chi-square test"], a:1, r:"Same patients measured at 3+ time points require repeated-measures ANOVA." },
+  { id:115, topic:"L4", q:"Which test checks homogeneity of variances (equal variances) across groups in ANOVA?", opts:["Tukey test","Levene's test","Shapiro-Wilk test","Spearman's rho"], a:1, r:"Levene's test checks whether variances are roughly equal across groups." },
+  { id:116, topic:"L4", q:"In an ANOVA teaching dataset, Levene's test gives p = .636. What does this mean?", opts:["Variances differ significantly","No statistically significant difference in variances between groups (assumption met)","Reject H₀ for ANOVA","Use Fisher's exact test"], a:1, r:"Since .636 > .05, homogeneity of variances is met." },
+  { id:117, topic:"L4", q:"If Levene's test in ANOVA gives p ≤ .05 (unequal variances), which alternative should you consider?", opts:["Standard one-way ANOVA + Tukey","Welch ANOVA and Games-Howell post hoc","One-sample t-test","Pearson correlation"], a:1, r:"If Levene p ≤ .05, consider Welch ANOVA and Games-Howell post hoc." },
+  { id:118, topic:"L4", q:"An ANOVA yields F(2, 21) = 24.94, p < .001. What should you do next?", opts:["Accept H₀","Reject H₀ and run a post-hoc test to see which pairs differ","Delete one group","Re-enter data"], a:1, r:"When ANOVA H₀ is rejected (p < .001), run a post-hoc test to pinpoint differing pairs." },
+  { id:119, topic:"L4", q:"In F(2, 21) = 24.94, how many groups were compared?", opts:["2 groups","3 groups","21 groups","23 groups"], a:1, r:"df₁ (between groups) = k − 1 = 2, so k = 3 groups." },
+  { id:120, topic:"L4", q:"Why do we run post-hoc tests after a significant ANOVA?", opts:["To check normality","To determine which specific group mean(s) differ significantly from each other","To calculate sample size","To test independence"], a:1, r:"Post-hoc tests perform pairwise comparisons after rejecting H₀ in ANOVA." },
+  { id:121, topic:"L4", q:"In Tukey pairwise results: Lecture → Video (diff = +2.25, p = .323). Is this difference significant at α = 0.05?", opts:["Yes","No","Only if F > 10","Cannot be determined"], a:1, r:"Adjusted p = .323 > .05, so Lecture and Video do NOT differ significantly." },
+  { id:122, topic:"L4", q:"In Tukey results: Lecture → Simulation (+10.25, p < .001) and Video → Simulation (+8.00, p < .001). What is the conclusion?", opts:["All three are identical","Simulation differs significantly from BOTH Lecture and Video","Only Lecture differs from Video","No method works"], a:1, r:"Simulation is significantly higher than both Lecture and Video (both p < .001)." },
+  { id:123, topic:"L4", q:"In Tukey's table, how is Mean Difference computed in 'Lecture → Simulation = +10.25'?", opts:["First − second","Second method − first method","First ÷ second","SD₁ − SD₂"], a:1, r:"The slide defines mean difference = second method − first method." },
+  { id:124, topic:"L4", q:"If an ANOVA p-value is .42 (p > .05), should you proceed to interpret Tukey pairwise post-hoc tests?", opts:["Yes, always","No, because H₀ was not rejected","Only for the highest mean","Yes, using α = 0.50"], a:1, r:"Post-hoc tests are run only when the overall ANOVA rejects H₀." },
+  { id:125, topic:"L4", q:"Which test compares teaching method × work shift (2 categorical factors) on continuous stress scores?", opts:["One-way ANOVA","Two-way ANOVA","Independent t-test","Paired t-test"], a:1, r:"Two categorical independent variables with one continuous DV use Two-way ANOVA." },
+  { id:126, topic:"L4", q:"In a Two-way ANOVA, each independent variable (factor) can have:", opts:["Only 2 levels","Any number of levels (2 or more)","Only continuous values","No levels"], a:1, r:"Each factor in a two-way ANOVA may have any number of categorical levels." },
+  { id:127, topic:"L4", q:"Which variation is also described as 'natural (unexplained or random) variation'?", opts:["Between-group variation","Within-group variation","Total factor variation","Interaction effect"], a:1, r:"Within-group variation is the natural, unexplained, or random variability within each group." },
+  { id:128, topic:"L4", q:"If group means are nearly identical but variability within each group is huge, the F-statistic will be:", opts:["Very large","Small","Negative","Always exactly 100"], a:1, r:"Small between-group variance over large within-group variance produces a small F." },
+  { id:129, topic:"L4", q:"Can an ANOVA F-statistic be negative?", opts:["Yes, when group 2 > group 1","No, because it is a ratio of two positive mean squares","Yes, when p > .05","Only in SPSS"], a:1, r:"Mean squares are variances (non-negative), so F ≥ 0." },
+  { id:130, topic:"L4", q:"Which test is the nonparametric equivalent of ordinary one-way ANOVA?", opts:["Mann-Whitney U","Kruskal-Wallis H","Wilcoxon signed-rank","Friedman test"], a:1, r:"Kruskal-Wallis H compares 3+ independent groups when parametric assumptions aren't met." },
+  { id:131, topic:"L4", q:"Which test is the nonparametric equivalent of repeated-measures ANOVA?", opts:["Kruskal-Wallis H","Friedman test","Mann-Whitney U","McNemar's test"], a:1, r:"Friedman test compares 3+ related/repeated measurements." },
+  { id:132, topic:"L4", q:"If you want to compare mean pain scores in TWO separate wards, which test is simplest and most appropriate?", opts:["One-way ANOVA","Independent-samples t-test","Repeated-measures ANOVA","Two-way ANOVA"], a:1, r:"2 independent groups with a continuous outcome → Independent-samples t-test." },
+  { id:133, topic:"L4", q:"What does 'homogeneous variances' mean across groups?", opts:["All groups have the exact same mean","Scores have roughly similar spread (variability) across groups","No outliers exist in any group","Sample sizes must all equal 10"], a:1, r:"Homogeneity of variances means similar spread across the compared groups." },
+  { id:134, topic:"L4", q:"In F(2, 21) = 24.94, what is the total sample size N (for 3 independent groups)?", opts:["21","23","24","26"], a:2, r:"Total df = df₁ + df₂ = 2 + 21 = 23, and N = total df + 1 = 24 students (8 per group)." },
+  { id:135, topic:"L4", q:"When choosing between t-test and ANOVA, the FIRST step is to:", opts:["Count the factors, groups, or time points and check independence","Run Tukey immediately","Calculate Pearson's r","Check the codebook date format"], a:0, r:"Always count factors/groups/time points and verify whether observations are independent." },
+
+  // ==================== LECTURE 5: NONPARAMETRIC & CHI-SQUARE (35 MCQs) ====================
+  { id:136, topic:"L5", q:"Which statement about nonparametric methods is TRUE?", opts:["Nonparametric means assumption-free","Nonparametric methods often use ordinal/ranked data or category counts and do not require normality","They always require normal distribution","They cannot test independent groups"], a:1, r:"Nonparametric does NOT mean assumption-free; independence is still required for independent-group designs." },
+  { id:137, topic:"L5", q:"Which nonparametric test compares 2 INDEPENDENT groups?", opts:["Wilcoxon signed-rank","Mann-Whitney U","Kruskal-Wallis H","Friedman"], a:1, r:"Mann-Whitney U is for 2 independent groups." },
+  { id:138, topic:"L5", q:"Which nonparametric test compares 2 RELATED (paired) measurements?", opts:["Mann-Whitney U","Wilcoxon signed-rank","Kruskal-Wallis H","Spearman rank"], a:1, r:"Wilcoxon signed-rank is for 2 related/paired measurements." },
+  { id:139, topic:"L5", q:"Which nonparametric test compares 3+ INDEPENDENT groups?", opts:["Mann-Whitney U","Wilcoxon signed-rank","Kruskal-Wallis H","Friedman"], a:2, r:"Kruskal-Wallis H is for 3+ independent groups." },
+  { id:140, topic:"L5", q:"Which nonparametric test compares 3+ RELATED (repeated) measurements?", opts:["Friedman test","Kruskal-Wallis H","Fisher's exact test","Chi-square"], a:0, r:"Friedman test is for 3+ related measurements." },
+  { id:141, topic:"L5", q:"Which test evaluates RANKED association between two variables?", opts:["McNemar","Spearman rank correlation","Chi-square","Mann-Whitney U"], a:1, r:"Spearman rank correlation tests monotonic association using ranks." },
+  { id:142, topic:"L5", q:"Which test evaluates association between two CATEGORICAL variables with adequate expected counts?", opts:["Pearson Chi-square","Independent t-test","Paired t-test","ANOVA"], a:0, r:"Pearson Chi-square (test of association/independence) tests two categorical variables." },
+  { id:143, topic:"L5", q:"Which test is preferred for a SPARSE 2×2 contingency table with small expected counts?", opts:["Pearson Chi-square","Fisher's exact test","Wilcoxon signed-rank","One-way ANOVA"], a:1, r:"Fisher's exact test is used for sparse 2×2 independent tables." },
+  { id:144, topic:"L5", q:"Which test is used for PAIRED binary (Yes/No) data (e.g., same patients before and after counselling)?", opts:["Pearson Chi-square","Fisher's exact test","McNemar's test","Mann-Whitney U"], a:2, r:"McNemar's test is for paired binary observations." },
+  { id:145, topic:"L5", q:"Another name for the Chi-square test of association is:", opts:["Pearson's chi-square test / test for independence","Student's t-test","Levene's test","Shapiro-Wilk test"], a:0, r:"It is called chi-square test for independence, Pearson's chi-square, or test of association." },
+  { id:146, topic:"L5", q:"What is a contingency table (cross-tabulation)?", opts:["A list of continuous means","A table displaying how participants are distributed across combinations of two categorical variables","A scatter plot","A codebook"], a:1, r:"Contingency tables display frequency counts across combinations of two categorical variables." },
+  { id:147, topic:"L5", q:"Discharge education (Documented / Not documented) × Follow-up (Attended / Did not attend) forms what table size?", opts:["1 × 2 table","2 × 2 table","2 × 3 table","3 × 3 table"], a:1, r:"Two rows × two columns = 2 × 2 contingency table." },
+  { id:148, topic:"L5", q:"In the contingency table: Documented/Attended = 40, Documented/Did not = 10, Not doc/Attended = 25, Not doc/Did not = 25. What is the total N?", opts:["50","65","100","125"], a:2, r:"40 + 10 + 25 + 25 = 100 participants." },
+  { id:149, topic:"L5", q:"In a contingency table, what do the inside cells contain?", opts:["Means","Standard deviations","Frequencies (counts)","p-values"], a:2, r:"Inside cells show observed frequencies/counts; margins show row and column totals." },
+  { id:150, topic:"L5", q:"What are 'observed frequencies' in a Chi-square test?", opts:["The theoretical counts if variables were unrelated","The actual counts recorded in the study","The SPSS footnote counts","Always equal to 5"], a:1, r:"Observed frequencies are the actual counts recorded in the study (e.g., 40 patients)." },
+  { id:151, topic:"L5", q:"What are 'expected frequencies' in a Chi-square test?", opts:["The counts we would anticipate if the two variables were unrelated","The actual counts recorded","The maximum possible count","Counts after deleting missing data"], a:0, r:"Expected frequencies are counts anticipated under H₀ (no association)." },
+  { id:152, topic:"L5", q:"Which of the following is NOT an assumption of Pearson Chi-square?", opts:["Both variables are categorical (using counts)","Independent observations (each participant in one cell only)","Expected counts sufficiently large","Variables must be normally distributed continuous scores"], a:3, r:"Chi-square uses categorical counts, not normally distributed continuous scores." },
+  { id:153, topic:"L5", q:"In SPSS Chi-square output, what does the footnote check?", opts:["Mean difference","How many cells have expected count less than 5","Normality of residuals","Correlation sign"], a:1, r:"SPSS reports the percentage of cells with expected count < 5 and the minimum expected count." },
+  { id:154, topic:"L5", q:"In an SPSS Chi-square table: Pearson Chi-Square = 3.171, df = 2, Asymptotic Sig. (2-sided) = .205. What is the decision at α = 0.05?", opts:["Reject H₀; significant association","Fail to reject H₀; insufficient evidence of association","Run Fisher's exact immediately","Data error"], a:1, r:"Since p = .205 > .05, fail to reject H₀." },
+  { id:155, topic:"L5", q:"In that SPSS footnote: '0 cells (0.0%) have expected count less than 5. Minimum expected count is 17.76.' Is the expected count assumption met?", opts:["Yes","No","Cannot tell","Only if df = 1"], a:0, r:"With 0% of cells < 5 and minimum 17.76, the expected count assumption is fully met." },
+  { id:156, topic:"L5", q:"If you are examining a rare complication (Yes/No) × treatment group in a sparse 2×2 table, which test should you use?", opts:["Fisher's exact test","Paired t-test","Pearson correlation","One-way ANOVA"], a:0, r:"Fisher's exact test is ideal for sparse independent 2×2 tables." },
+  { id:157, topic:"L5", q:"Should researchers merge clinically different categories just to obtain a significant Chi-square p-value?", opts:["Yes, always","No, never merge clinically different categories just for significance","Only if N < 50","Only in Excel"], a:1, r:"Do not merge clinically different categories simply to force statistical significance." },
+  { id:158, topic:"L5", q:"Same patients report Yes/No intention to vaccinate BEFORE and AFTER counselling. Which test is appropriate?", opts:["Pearson Chi-square","Fisher's exact test","McNemar's test","Kruskal-Wallis H"], a:2, r:"Paired binary (Yes/No) observations on the same patients require McNemar's test." },
+  { id:159, topic:"L5", q:"In a Chi-square test, if p = .003 (α = 0.05), what is the conclusion?", opts:["Fail to reject H₀; no association","Reject H₀; there is evidence of an association","Variables are identical","Increase sample size"], a:1, r:"p = .003 < .05 → Reject H₀; statistically significant association." },
+  { id:160, topic:"L5", q:"In a Chi-square test, if p = .471 (α = 0.05), what is the conclusion?", opts:["Reject H₀; strong association","Fail to reject H₀; insufficient evidence of an association","Perfect correlation","Type I error occurred"], a:1, r:"p = .471 > .05 → Fail to reject H₀; insufficient evidence of an association." },
+  { id:161, topic:"L5", q:"Medication adherence (High / Moderate / Low) × Clinic (Clinic A / Clinic B) is what size contingency table?", opts:["2 × 2","2 × 3","3 × 3","1 × 3"], a:1, r:"2 rows (clinics) × 3 columns (adherence levels) = 2 × 3 contingency table." },
+  { id:162, topic:"L5", q:"In that 2×3 adherence table (N = 100), df = (r − 1)(c − 1). What is df?", opts:["1","2","3","6"], a:1, r:"df = (2 − 1)(3 − 1) = 1 × 2 = 2." },
+  { id:163, topic:"L5", q:"In parametric vs. nonparametric comparison, independence is required for:", opts:["Parametric tests only","Nonparametric tests only","Independent-group designs in BOTH parametric and nonparametric tests","Neither"], a:2, r:"Both parametric and nonparametric independent-group designs require independent observations." },
+  { id:164, topic:"L5", q:"When selecting a categorical test, what is the FIRST question to ask?", opts:["What is the standard deviation?","Are the observations independent or paired?","Is the scatter plot curved?","What is Cohen's d?"], a:1, r:"First ask: independent or paired? Then check expected cell frequencies." },
+  { id:165, topic:"L5", q:"Each participant in a Pearson Chi-square table must be counted:", opts:["At least twice","Once in one cell only","Only in the margin totals","Only if they answered Yes"], a:1, r:"Independent observations require each participant to contribute to one cell only." },
+  { id:166, topic:"L5", q:"Which test matches: '3+ related ordinal pain ratings over 3 shifts'?", opts:["Friedman test","Kruskal-Wallis H","Mann-Whitney U","Chi-square"], a:0, r:"3+ related measurements with ordinal/non-normal data use Friedman test." },
+  { id:167, topic:"L5", q:"Which test matches: 'Ordinal satisfaction ratings across 3 independent clinics'?", opts:["Kruskal-Wallis H","Friedman test","Wilcoxon signed-rank","McNemar"], a:0, r:"3+ independent groups with ordinal data use Kruskal-Wallis H." },
+  { id:168, topic:"L5", q:"Which test matches: 'Non-normal pain scores compared between 2 separate surgical wards'?", opts:["Mann-Whitney U","Wilcoxon signed-rank","Kruskal-Wallis H","Pearson Chi-square"], a:0, r:"2 independent groups with non-normal/ordinal data use Mann-Whitney U." },
+  { id:169, topic:"L5", q:"Which test matches: 'Non-normal anxiety score before and after intervention in the same patients'?", opts:["Mann-Whitney U","Wilcoxon signed-rank","Kruskal-Wallis H","Fisher's exact"], a:1, r:"2 paired measurements with non-normal/ordinal data use Wilcoxon signed-rank." },
+  { id:170, topic:"L5", q:"What is a key advantage of checking the SPSS Chi-square footnote before reading the p-value?", opts:["It calculates the mean","It verifies whether expected counts are large enough for the Chi-square approximation","It gives the regression slope","It removes duplicates"], a:1, r:"Always check expected counts (< 5 rule), not just observed counts." },
+
+  // ==================== LECTURE 6: CORRELATION — PEARSON & SPEARMAN (30 MCQs) ====================
+  { id:171, topic:"L6", q:"What does correlation describe?", opts:["Cause-and-effect proof","Direction and strength of an association between two variables","Difference between 3 group means","Categorical proportions only"], a:1, r:"Correlation describes the direction and strength of an association between two variables." },
+  { id:172, topic:"L6", q:"What does correlation NOT tell us?", opts:["Whether variables tend to change together","How strong the pattern is","That one variable causes the other","Direction of association"], a:2, r:"Correlation does NOT prove causation." },
+  { id:173, topic:"L6", q:"What does Pearson's correlation coefficient (r) measure?", opts:["Strength and direction of a LINEAR association between two quantitative variables","Difference between two means","Curved U-shaped associations","Association between two nominal variables"], a:0, r:"Pearson's r measures linear association between two quantitative variables." },
+  { id:174, topic:"L6", q:"What is the valid range for Pearson's correlation coefficient (r)?", opts:["0 to +1","−1 to +1","−10 to +10","0 to 100"], a:1, r:"Pearson's r ranges from −1 (perfect negative) to +1 (perfect positive)." },
+  { id:175, topic:"L6", q:"What does r = −1 indicate?", opts:["No linear relationship","Perfect linear negative (inverse) relationship","Perfect linear positive relationship","Weak positive relationship"], a:1, r:"r = −1 means a perfect linear negative/inverse relationship." },
+  { id:176, topic:"L6", q:"What does r = +1 indicate?", opts:["No linear relationship","Perfect linear negative relationship","Perfect linear positive (direct) relationship","Calculation error"], a:2, r:"r = +1 means a perfect linear positive/direct relationship." },
+  { id:177, topic:"L6", q:"What does r = 0 indicate?", opts:["Perfect negative correlation","No linear relationship","Data is missing","Strong curved relationship is impossible"], a:1, r:"r = 0 indicates no linear association (though a curved/U-shaped relationship could still exist)." },
+  { id:178, topic:"L6", q:"When is a Pearson correlation statistically significant?", opts:["When r > 0.50 regardless of p","When p-value < 0.05 (below α)","Only when r = 1.0","When r is negative"], a:1, r:"Significance is determined by p-value < 0.05." },
+  { id:179, topic:"L6", q:"Which of the following is required BEFORE using Pearson's r?", opts:["Two categorical variables","Two quantitative variables, approximately linear pattern, independent observations, inspect outliers","U-shaped curve","Paired binary data"], a:1, r:"Check scatter plot for linearity, ensure quantitative variables, independence, and inspect outliers." },
+  { id:180, topic:"L6", q:"A positive (+) sign on r means:", opts:["Direct relationship: as X increases, Y tends to increase","Inverse relationship: as X increases, Y tends to decrease","Stronger than a negative r of the same magnitude","No association"], a:0, r:"Positive (+) = direct: both variables move in the same direction." },
+  { id:181, topic:"L6", q:"A negative (−) sign on r means:", opts:["Weak relationship","Inverse/indirect relationship: as X increases, Y tends to decrease","Invalid correlation","Both variables stay constant"], a:1, r:"Negative (−) = inverse: one increases while the other tends to decrease." },
+  { id:182, topic:"L6", q:"Which correlation coefficient indicates the STRONGEST relationship?", opts:["r = +0.40","r = −0.85","r = +0.72","r = −0.15"], a:1, r:"Strength depends on the absolute value |r|. |−0.85| = 0.85 is the strongest." },
+  { id:183, topic:"L6", q:"According to the course strength chart, |r| between 0 and less than 0.25 is:", opts:["Weak or negligible","Intermediate","Strong","Perfect"], a:0, r:"0 to < 0.25 = Weak or negligible." },
+  { id:184, topic:"L6", q:"According to the strength chart, |r| between 0.25 and less than 0.75 is:", opts:["Weak","Intermediate","Strong","Perfect"], a:1, r:"0.25 to < 0.75 = Intermediate." },
+  { id:185, topic:"L6", q:"According to the strength chart, |r| between 0.75 and less than 1 is:", opts:["Weak","Intermediate","Strong","Perfect"], a:2, r:"0.75 to < 1 = Strong." },
+  { id:186, topic:"L6", q:"If r = −0.62, how should you describe the correlation?", opts:["Weak positive","Intermediate negative (inverse)","Strong negative","Perfect direct"], a:1, r:"Sign is negative (inverse) and |−0.62| is between 0.25 and 0.75 (intermediate)." },
+  { id:187, topic:"L6", q:"If r = +0.82, how should you describe the correlation?", opts:["Weak positive","Intermediate positive","Strong positive (direct)","Perfect"], a:2, r:"Positive (direct) and 0.82 is between 0.75 and 1 (strong)." },
+  { id:188, topic:"L6", q:"What can extreme outliers do to Pearson's r?", opts:["Have zero effect","Change the coefficient markedly","Always turn r into 0","Make it nonparametric"], a:1, r:"Extreme points/outliers can change Pearson's r markedly, so always inspect the scatter plot." },
+  { id:189, topic:"L6", q:"Which visual tool should ALWAYS be inspected before reporting a correlation coefficient?", opts:["Pie chart","Scatter plot","Contingency table","Excel formula bar"], a:1, r:"Always inspect the scatter plot to check linearity, direction, outliers, and curved patterns." },
+  { id:190, topic:"L6", q:"In a scatter plot where points slope upward from left to right, the pattern is:", opts:["Positive (direct)","Negative (inverse)","No linear pattern","U-shaped"], a:0, r:"As X increases, Y tends to increase → positive/direct pattern." },
+  { id:191, topic:"L6", q:"In a scatter plot where points slope downward from left to right, the pattern is:", opts:["Positive","Negative (inverse)","Zero correlation","Perfect curve"], a:1, r:"As X increases, Y tends to decrease → negative/inverse pattern." },
+  { id:192, topic:"L6", q:"What is Spearman's rank correlation (ρ or rₛ)?", opts:["A parametric test for means","A nonparametric correlation assessing monotonic association using ranks","A Chi-square alternative for 2×2 tables","A t-test for pre/post data"], a:1, r:"Spearman's rho uses ranks to assess monotonic (consistently increasing/decreasing) trends." },
+  { id:193, topic:"L6", q:"Which statement is TRUE about Spearman's rank correlation?", opts:["It requires normally distributed variables","It requires a strictly straight line","It works well with ordinal ratings, ranks, and monotonic curved trends","It is destroyed by any non-normality"], a:2, r:"Spearman is nonparametric, uses ranks, and handles monotonic (not just linear) relationships." },
+  { id:194, topic:"L6", q:"What is a 'monotonic' relationship?", opts:["A U-shaped curve that changes direction","A relationship that moves consistently in one direction (increasing or decreasing), even if curved","No relationship at all","Only binary variables"], a:1, r:"Monotonic = consistently increasing or consistently decreasing trend." },
+  { id:195, topic:"L6", q:"When variables are quantitative, straight-line, and have NO influential outliers, which correlation should you use?", opts:["Pearson's r","Spearman's ρ","Chi-square","McNemar"], a:0, r:"Pearson's r is ideal for linear quantitative variables without influential outliers." },
+  { id:196, topic:"L6", q:"When data are ordinal ranks or show a consistently increasing curved trend affected by outliers, which correlation is better?", opts:["Pearson's r","Spearman's ρ","One-sample t-test","One-way ANOVA"], a:1, r:"Spearman's ρ is robust for ordinal ranks, monotonic curves, and outliers." },
+  { id:197, topic:"L6", q:"Which correlation alone adequately describes a U-shaped (non-monotonic) relationship?", opts:["Pearson's r alone","Spearman's ρ alone","Neither Pearson nor Spearman alone","Both give r = +1"], a:2, r:"Neither Pearson nor Spearman alone captures a non-monotonic U-shaped relationship where direction changes." },
+  { id:198, topic:"L6", q:"Sleep duration (hours) and fatigue score (0–100) show a straight-line downward trend with no outliers. Which test is best?", opts:["Pearson's r","Chi-square","Paired t-test","Fisher's exact"], a:0, r:"Two quantitative variables with a linear pattern → Pearson's r." },
+  { id:199, topic:"L6", q:"If a study finds r = −0.78 (p < .001) between nurse exercise hours and burnout score, what can we conclude?", opts:["Lack of exercise definitely causes burnout","There is a strong, statistically significant inverse linear association between exercise hours and burnout","There is a weak positive association","Burnout cannot be measured"], a:1, r:"We conclude a strong negative linear association—without claiming causation." },
+  { id:200, topic:"L6", q:"Why is a scatter plot showing a curved U-shape dangerous if you only read r = 0?", opts:["r = 0 is impossible for curves","You might mistakenly conclude 'no relationship' when a strong curved relationship exists","SPSS crashes","It automatically reverses all scores"], a:1, r:"A curved relationship can exist even when r ≈ 0, which is why visualizing the scatter plot is essential." }
+];
+
+// ============================================================================
+// APP STATE
+// ============================================================================
+let state = {
+  idx: 0,
+  answers: {},      // { questionId: mappedOptionIndex }
+  flagged: {},      // { questionId: true }
+  eliminated: {},   // { questionId: { optionIndex: true } }
+  mode: 'study',    // 'study' | 'exam'
+  filter: 'all',    // 'all' | 'unattempted' | 'attempted' | 'flagged' | 'correct' | 'incorrect'
+  topic: 'all',     // 'all' | 'L1'..'L6'
+  concept: 'all',   // 'all' | concept name
+  bloom: 'all',     // 'all' | Recall | Understanding | Application/SPSS
+  rationaleRule: 'immediate', // 'immediate' | 'incorrect' | 'manual' | 'end'
+  manualRevealed: {},         // { questionId: true }
+  order: [],                  // array of question indices in QUESTIONS
+  optionOrders: {},           // { questionId: [origIdx0, origIdx1, origIdx2, origIdx3] }
+  shuffleOptions: false,
+  reviewing: false,
+  timerSec: 200 * 60,
+  timerPaused: false,
+  headerFrozen: true,
+  calcExpr: ''
+};
+
+let timerHandle = null;
+
+// Pomodoro State
+let pomo = {
+  phase: 'focus', // 'focus' | 'short' | 'long'
+  durations: { focus: 25, short: 5, long: 15 },
+  sec: 25 * 60,
+  running: false,
+  cycles: 0,
+  handle: null
+};
+
+function getConceptAndBloom(q) {
+  const txt = (q.q + ' ' + q.r).toLowerCase();
+  let concept = 'General Biostatistics';
+  if (q.topic === 'L1') {
+    if (txt.includes('sample size') || txt.includes('384') || txt.includes('385') || txt.includes('p̂')) concept = 'Sample Size';
+    else if (txt.includes('power') || txt.includes('effect size') || txt.includes('cohen')) concept = 'Power & Effect Size';
+    else if (txt.includes('type i') || txt.includes('type ii') || txt.includes('false positive') || txt.includes('false negative')) concept = 'Type I/II Errors';
+    else if (txt.includes('tail')) concept = 'Tail Selection';
+    else if (txt.includes('p-value') || txt.includes('α =') || txt.includes('significance')) concept = 'Alpha & p-value';
+    else concept = 'Hypothesis Statements';
+  } else if (q.topic === 'L2') {
+    if (txt.includes('clean') || txt.includes('duplicate') || txt.includes('range') || txt.includes('logic') || txt.includes('outlier') || txt.includes('missing') || txt.includes('validation')) concept = 'Data Cleaning';
+    else concept = 'Variable Coding';
+  } else if (q.topic === 'L3') {
+    if (txt.includes('levene')) concept = "Levene's Test";
+    else concept = 't-tests';
+  } else if (q.topic === 'L4') {
+    concept = 'ANOVA & Post-Hoc Tukey';
+  } else if (q.topic === 'L5') {
+    if (txt.includes('chi-square') || txt.includes('fisher') || txt.includes('mcnemar') || txt.includes('contingency') || txt.includes('expected')) concept = 'Chi-Square/Fisher/McNemar';
+    else concept = 'Nonparametric Equivalents';
+  } else if (q.topic === 'L6') {
+    concept = 'Pearson r & Spearman rho';
+  }
+
+  let bloom = 'Recall';
+  if (txt.includes('spss') || txt.includes('output') || txt.includes('df =') || txt.includes('t(') || txt.includes('f(') || txt.includes('p =') || txt.includes('384.16') || txt.includes('table')) {
+    bloom = 'Application/SPSS';
+  } else if (txt.includes('why') || txt.includes('which') || txt.includes('scenario') || txt.includes('example') || txt.includes('interpret') || txt.includes('conclusion')) {
+    bloom = 'Understanding';
+  }
+  return { concept, bloom };
+}
+
+// Enrich all 200 questions with concept & bloom tags once
+QUESTIONS.forEach(q => {
+  const meta = getConceptAndBloom(q);
+  q.concept = meta.concept;
+  q.bloom = meta.bloom;
+});
+
+function fisherYates(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function initOrder() {
+  state.order = QUESTIONS.map((_, i) => i);
+  state.optionOrders = {};
+}
+
+function showToast(msg) {
+  const c = document.getElementById('toast-container');
+  if (!c) return;
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2100);
+}
+
+function getCurrentQuestion() {
+  return QUESTIONS[state.order[state.idx]];
+}
+
+function getOptionOrder(q) {
+  if (!state.optionOrders[q.id]) return [0, 1, 2, 3];
+  return state.optionOrders[q.id];
+}
+
+function init() {
+  initOrder();
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+  updateStats();
+  startTimer();
+  updatePomoUI();
+
+  // Close any modal on backdrop click
+  document.querySelectorAll('.fixed.inset-0').forEach((modal) => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal(modal.id);
+    });
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('btn-fullscreen');
+    if (btn) btn.textContent = document.fullscreenElement ? '🗗 Exit Full' : '⛶ Fullscreen';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.fixed.inset-0:not(.hidden)').forEach(m => closeModal(m.id));
+      return;
+    }
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (['ArrowRight'].includes(e.key)) nextQuestion();
+    else if (['ArrowLeft'].includes(e.key)) prevQuestion();
+    else if (e.key.toLowerCase() === 'f') toggleFlag();
+    else if (['1','2','3','4'].includes(e.key)) selectOption(parseInt(e.key, 10) - 1);
+    else if (['a','b','c','d'].includes(e.key.toLowerCase())) {
+      selectOption('abcd'.indexOf(e.key.toLowerCase()));
+    }
+  });
+}
+
+// ============================================================================
+// NEW FEATURES: FULLSCREEN, FREEZE HEADER, POMODORO PRO
+// ============================================================================
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().then(() => {
+      showToast('Fullscreen enabled');
+    }).catch(() => {
+      showToast('Fullscreen not supported by browser');
+    });
+  } else {
+    document.exitFullscreen().then(() => {
+      showToast('Exited fullscreen');
+    });
+  }
+}
+
+function toggleFreezeHeader() {
+  state.headerFrozen = !state.headerFrozen;
+  const hdr = document.getElementById('main-header');
+  const btn = document.getElementById('btn-freeze-hdr');
+  if (state.headerFrozen) {
+    hdr.classList.add('header-frozen');
+    hdr.classList.remove('header-unfrozen');
+    btn.textContent = '📌 Freeze: ON';
+    showToast('Header frozen at top');
+  } else {
+    hdr.classList.remove('header-frozen');
+    hdr.classList.add('header-unfrozen');
+    btn.textContent = '📍 Freeze: OFF';
+    showToast('Header unfrozen');
+  }
+}
+
+function playPomoChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+  } catch (e) {}
+}
+
+function setPomoPhase(phase) {
+  pomo.phase = phase;
+  pomo.running = false;
+  clearInterval(pomo.handle);
+  pomo.sec = pomo.durations[phase] * 60;
+  updatePomoUI();
+}
+
+function applyPomoCustom() {
+  const f = Math.max(1, parseInt(document.getElementById('pomo-in-focus').value, 10) || 25);
+  const s = Math.max(1, parseInt(document.getElementById('pomo-in-short').value, 10) || 5);
+  const l = Math.max(1, parseInt(document.getElementById('pomo-in-long').value, 10) || 15);
+  pomo.durations = { focus: f, short: s, long: l };
+  if (!pomo.running) {
+    pomo.sec = pomo.durations[pomo.phase] * 60;
+    updatePomoUI();
+  }
+}
+
+function togglePomo() {
+  if (pomo.running) {
+    pomo.running = false;
+    clearInterval(pomo.handle);
+  } else {
+    pomo.running = true;
+    pomo.handle = setInterval(() => {
+      if (pomo.sec > 0) {
+        pomo.sec--;
+        updatePomoUI();
+      } else {
+        clearInterval(pomo.handle);
+        pomo.running = false;
+        playPomoChime();
+        if (pomo.phase === 'focus') {
+          pomo.cycles++;
+          showToast('Focus complete! Time for a break.');
+          if (document.getElementById('pomo-auto-switch').checked) {
+            setPomoPhase(pomo.cycles % 4 === 0 ? 'long' : 'short');
+            togglePomo();
+          }
+        } else {
+          showToast('Break complete! Ready to focus.');
+          if (document.getElementById('pomo-auto-switch').checked) {
+            setPomoPhase('focus');
+            togglePomo();
+          }
+        }
+        updatePomoUI();
+      }
+    }, 1000);
+  }
+  updatePomoUI();
+}
+
+function resetPomo() {
+  pomo.running = false;
+  clearInterval(pomo.handle);
+  pomo.sec = pomo.durations[pomo.phase] * 60;
+  updatePomoUI();
+}
+
+function updatePomoUI() {
+  const m = String(Math.floor(pomo.sec / 60)).padStart(2, '0');
+  const s = String(pomo.sec % 60).padStart(2, '0');
+  const str = `${m}:${s}`;
+  document.getElementById('pomo-display').textContent = str;
+  document.getElementById('pomo-hdr-display').textContent = str;
+  document.getElementById('pomo-cycles').textContent = pomo.cycles;
+  document.getElementById('pomo-start-btn').textContent = pomo.running ? '⏸ Pause' : '▶ Start';
+
+  const labels = {
+    focus: 'Deep Focus Session',
+    short: 'Short Break (Recharge)',
+    long: 'Long Break (Rest)'
+  };
+  document.getElementById('pomo-phase-label').textContent = labels[pomo.phase];
+
+  ['focus', 'short', 'long'].forEach(p => {
+    const el = document.getElementById(`pomo-tab-${p}`);
+    el.className = p === pomo.phase
+      ? 'py-1.5 rounded-lg bg-primary text-white transition'
+      : 'py-1.5 rounded-lg bg-subtle border border-theme transition';
+  });
+}
+
+function setTheme(t) {
+  document.body.setAttribute('data-theme', t);
+  showToast(`Theme switched to ${t.toUpperCase()}`);
+}
+
+function setMode(m) {
+  state.mode = m;
+  document.getElementById('hdr-mode-badge').textContent = m === 'study' ? 'Study Mode' : 'Exam Mode';
+  document.getElementById('mode-study-btn').className = m === 'study' ? 'px-2.5 py-1 font-bold bg-primary text-white' : 'px-2.5 py-1 font-bold bg-card text-main';
+  document.getElementById('mode-exam-btn').className = m === 'exam' ? 'px-2.5 py-1 font-bold bg-primary text-white' : 'px-2.5 py-1 font-bold bg-card text-main';
+  showToast(`Mode: ${m === 'study' ? 'Study Mode' : 'Exam Mode'}`);
+  renderQuestion();
+}
+
+function setRationaleRule(rule) {
+  state.rationaleRule = rule;
+  showToast(`Rationale Rule: ${rule}`);
+  renderQuestion();
+}
+
+function revealCurrentRationale() {
+  const q = getCurrentQuestion();
+  state.manualRevealed[q.id] = true;
+  renderQuestion();
+}
+
+function toggleFlag() {
+  const q = getCurrentQuestion();
+  if (state.flagged[q.id]) {
+    delete state.flagged[q.id];
+    showToast(`Unflagged Q${q.id}`);
+  } else {
+    state.flagged[q.id] = true;
+    showToast(`Flagged Q${q.id}`);
+  }
+  updateStats();
+  renderQuestion();
+  renderNavigator();
+  renderMiniScroller();
+}
+
+function applyShuffleRules() {
+  const shfQ = document.getElementById('shf-questions').checked;
+  const shfO = document.getElementById('shf-options').checked;
+  const scope = document.querySelector('input[name="shf-scope"]:checked').value;
+  const pinFlagged = document.getElementById('shf-pin-flagged').checked;
+  const unattOnly = document.getElementById('shf-unattempted-only').checked;
+
+  state.shuffleOptions = shfO;
+
+  if (shfQ) {
+    let baseOrder = [...state.order];
+    if (scope === 'lecture') {
+      const grouped = {};
+      Object.keys(TOPICS).forEach(k => grouped[k] = []);
+      baseOrder.forEach(qi => grouped[QUESTIONS[qi].topic].push(qi));
+      baseOrder = [];
+      Object.keys(TOPICS).forEach(k => {
+        const block = grouped[k];
+        baseOrder.push(...shuffleSubset(block, pinFlagged, unattOnly));
+      });
+    } else {
+      baseOrder = shuffleSubset(baseOrder, pinFlagged, unattOnly);
+    }
+    state.order = baseOrder;
+  }
+
+  if (shfO) {
+    QUESTIONS.forEach(q => {
+      if (state.answers[q.id] === undefined) {
+        state.optionOrders[q.id] = fisherYates([0, 1, 2, 3]);
+      }
+    });
+  } else {
+    state.optionOrders = {};
+  }
+
+  state.idx = 0;
+  closeModal('shuffle-modal');
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+  showToast('Shuffle rules applied!');
+}
+
+function shuffleSubset(indices, pinFlagged, unattOnly) {
+  const pinnedPositions = new Set();
+  const pool = [];
+  indices.forEach((qi, pos) => {
+    const q = QUESTIONS[qi];
+    const isPinned = (pinFlagged && state.flagged[q.id]) || (unattOnly && state.answers[q.id] !== undefined);
+    if (isPinned) pinnedPositions.add(pos);
+    else pool.push(qi);
+  });
+  const shuffledPool = fisherYates(pool);
+  let pIdx = 0;
+  return indices.map((qi, pos) => pinnedPositions.has(pos) ? qi : shuffledPool[pIdx++]);
+}
+
+function resetQuestionOrder() {
+  initOrder();
+  state.shuffleOptions = false;
+  document.getElementById('shf-questions').checked = false;
+  document.getElementById('shf-options').checked = false;
+  state.idx = 0;
+  closeModal('shuffle-modal');
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+  showToast('Restored canonical order 1–200');
+}
+
+function openMappingModal() {
+  const weights = { L1: 'PDF: 5 Qs', L2: 'PDF: 5 Qs', L3: 'PDF: 10 Qs', L4: 'PDF: 10 Qs', L5: 'PDF: 10 Qs', L6: 'PDF: 10 Qs' };
+  const lecEl = document.getElementById('map-lectures');
+  lecEl.innerHTML = '';
+  Object.keys(TOPICS).forEach(k => {
+    const qs = QUESTIONS.filter(q => q.topic === k);
+    const done = qs.filter(q => state.answers[q.id] !== undefined).length;
+    const right = qs.filter(q => state.answers[q.id] === q.a).length;
+    const acc = done ? Math.round((right / done) * 100) : 0;
+    lecEl.innerHTML += `
+      <button onclick="filterByMapping('topic','${k}')" class="text-left p-3 rounded-xl border border-theme bg-subtle hover:border-slate-400 transition">
+        <div class="flex justify-between items-center mb-1">
+          <span class="font-extrabold">${k}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-soft">${weights[k]}</span>
+        </div>
+        <div class="text-[11px] font-semibold truncate mb-1.5">${TOPICS[k]}</div>
+        <div class="text-[10px] text-muted">${done}/${qs.length} done • ${done ? acc + '% acc' : '—'}</div>
+      </button>
+    `;
+  });
+
+  const bloomEl = document.getElementById('map-bloom');
+  bloomEl.innerHTML = '';
+  ['Recall', 'Understanding', 'Application/SPSS'].forEach(b => {
+    const qs = QUESTIONS.filter(q => q.bloom === b);
+    const done = qs.filter(q => state.answers[q.id] !== undefined).length;
+    bloomEl.innerHTML += `
+      <button onclick="filterByMapping('bloom','${b}')" class="text-left p-3 rounded-xl border border-theme bg-subtle hover:border-slate-400 transition">
+        <div class="font-extrabold text-sm">${b}</div>
+        <div class="text-[11px] text-muted mt-0.5">${qs.length} questions • ${done} attempted</div>
+      </button>
+    `;
+  });
+
+  const concepts = [...new Set(QUESTIONS.map(q => q.concept))];
+  const conEl = document.getElementById('map-concepts');
+  conEl.innerHTML = '';
+  concepts.forEach(c => {
+    const qs = QUESTIONS.filter(q => q.concept === c);
+    const done = qs.filter(q => state.answers[q.id] !== undefined).length;
+    const right = qs.filter(q => state.answers[q.id] === q.a).length;
+    const acc = done ? Math.round((right / done) * 100) : null;
+    const heat = acc === null ? 'border-theme' : (acc >= 75 ? 'border-emerald-500' : (acc >= 50 ? 'border-amber-500' : 'border-red-500'));
+    conEl.innerHTML += `
+      <button onclick="filterByMapping('concept','${c.replace(/'/g, "\\'")}')" class="text-left p-2.5 rounded-lg border-2 ${heat} bg-subtle hover:opacity-90 transition">
+        <div class="font-bold text-xs truncate">${c}</div>
+        <div class="text-[10px] text-muted mt-0.5">${done}/${qs.length} done ${acc !== null ? `• ${acc}%` : ''}</div>
+      </button>
+    `;
+  });
+
+  openModal('mapping-modal');
+}
+
+function filterByMapping(kind, val) {
+  state.topic = kind === 'topic' ? val : 'all';
+  state.bloom = kind === 'bloom' ? val : 'all';
+  state.concept = kind === 'concept' ? val : 'all';
+  state.filter = 'all';
+  document.getElementById('topic-filter').value = state.topic;
+  const chip = document.getElementById('active-concept-chip');
+  if (kind === 'bloom' || kind === 'concept') {
+    chip.classList.remove('hidden');
+    document.getElementById('active-concept-label').textContent = `${kind === 'bloom' ? 'Bloom' : 'Topic'}: ${val}`;
+  } else {
+    chip.classList.add('hidden');
+  }
+  closeModal('mapping-modal');
+  const list = getFilteredQuestions();
+  if (list.length > 0) state.idx = state.order.indexOf(QUESTIONS.findIndex(q => q.id === list[0].id));
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+  showToast(`Filtered: ${val}`);
+}
+
+function startTimer() {
+  clearInterval(timerHandle);
+  timerHandle = setInterval(() => {
+    if (state.timerPaused || state.reviewing) return;
+    if (state.timerSec > 0) state.timerSec--;
+    const m = String(Math.floor(state.timerSec / 60)).padStart(3, '0');
+    const s = String(state.timerSec % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function toggleTimer() {
+  state.timerPaused = !state.timerPaused;
+  document.getElementById('btn-timer-toggle').textContent = state.timerPaused ? '▶' : '⏸';
+}
+
+function getFilteredQuestions() {
+  return state.order.map(qi => QUESTIONS[qi]).filter((q) => {
+    if (state.topic !== 'all' && q.topic !== state.topic) return false;
+    if (state.bloom !== 'all' && q.bloom !== state.bloom) return false;
+    if (state.concept !== 'all' && q.concept !== state.concept) return false;
+    const isDone = state.answers[q.id] !== undefined;
+    const isFlag = !!state.flagged[q.id];
+    if (state.filter === 'unattempted' && isDone) return false;
+    if (state.filter === 'attempted' && !isDone) return false;
+    if (state.filter === 'flagged' && !isFlag) return false;
+    if (state.filter === 'correct' && (!isDone || state.answers[q.id] !== q.a)) return false;
+    if (state.filter === 'incorrect' && (!isDone || state.answers[q.id] === q.a)) return false;
+    return true;
+  });
+}
+
+function setFilter(f) {
+  state.filter = state.filter === f ? 'all' : f;
+  renderNavigator();
+}
+
+function applyFilters() {
+  state.topic = document.getElementById('topic-filter').value;
+  renderNavigator();
+}
+
+function clearFilters() {
+  state.filter = 'all';
+  state.topic = 'all';
+  state.bloom = 'all';
+  state.concept = 'all';
+  document.getElementById('topic-filter').value = 'all';
+  document.getElementById('active-concept-chip').classList.add('hidden');
+  renderNavigator();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.classList.toggle('hidden');
+}
+
+function renderNavigator() {
+  const grid = document.getElementById('navigator-grid');
+  grid.innerHTML = '';
+  const list = getFilteredQuestions();
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="col-span-full text-center text-xs text-muted py-6">No questions match this filter.</div>`;
+    return;
+  }
+  const curQ = getCurrentQuestion();
+  list.forEach((q) => {
+    const pos = state.order.indexOf(QUESTIONS.findIndex(x => x.id === q.id));
+    const btn = document.createElement('button');
+    let cls = 'q-tile';
+    if (state.answers[q.id] !== undefined) cls += ' attempted';
+    if (state.flagged[q.id]) cls += ' flagged';
+    if (q.id === curQ.id) cls += ' current';
+    if (state.reviewing && state.answers[q.id] !== undefined) {
+      cls += state.answers[q.id] === q.a ? ' correct-review' : ' wrong-review';
+    }
+    btn.className = cls;
+    btn.textContent = q.id;
+    btn.title = `${TOPICS[q.topic]} • ${q.concept} — Q${q.id}`;
+    btn.onclick = () => { state.idx = pos; renderQuestion(); renderNavigator(); renderMiniScroller(); };
+    grid.appendChild(btn);
+  });
+}
+
+function renderMiniScroller() {
+  const sc = document.getElementById('mini-scroller');
+  sc.innerHTML = '';
+  const start = Math.max(0, state.idx - 12);
+  const end = Math.min(state.order.length, start + 26);
+  for (let i = start; i < end; i++) {
+    const q = QUESTIONS[state.order[i]];
+    const b = document.createElement('button');
+    let cls = 'mini-tab';
+    if (state.answers[q.id] !== undefined) cls += ' attempted';
+    if (state.flagged[q.id]) cls += ' flagged';
+    if (i === state.idx) cls += ' current';
+    b.className = cls;
+    b.textContent = q.id;
+    b.onclick = () => { state.idx = i; renderQuestion(); renderNavigator(); renderMiniScroller(); };
+    sc.appendChild(b);
+  }
+}
+
+function renderQuestion() {
+  const q = getCurrentQuestion();
+  const ansOrig = state.answers[q.id];
+  const isFlag = !!state.flagged[q.id];
+  const optOrder = getOptionOrder(q);
+
+  document.getElementById('hdr-qnum').textContent = `Question: ${state.idx + 1} of ${QUESTIONS.length} (ID: #${q.id})`;
+  document.getElementById('hdr-section').textContent = TOPICS[q.topic];
+  document.getElementById('q-badge-num').textContent = `Q${q.id}`;
+  document.getElementById('q-badge-topic').textContent = `${TOPICS[q.topic]} • ${q.concept}`;
+  document.getElementById('q-badge-flag').classList.toggle('hidden', !isFlag);
+  document.getElementById('flag-btn-label').textContent = isFlag ? 'Unflag' : 'Flag';
+
+  const stemEl = document.getElementById('q-stem');
+  stemEl.classList.remove('q-animate');
+  void stemEl.offsetWidth;
+  stemEl.textContent = q.q;
+  stemEl.classList.add('q-animate');
+  document.getElementById('q-table').innerHTML = q.table || '';
+
+  const dispAnsIdx = ansOrig !== undefined ? optOrder.indexOf(ansOrig) : -1;
+  document.getElementById('q-status-line').textContent = ansOrig !== undefined ? `Answered (${['A','B','C','D'][dispAnsIdx]})` : 'Unattempted';
+
+  // Determine whether rationale should show per Rationale Rules
+  let showFeedback = false;
+  let showManualBtn = false;
+  if (state.reviewing) {
+    showFeedback = true;
+  } else if (state.mode === 'study') {
+    if (state.rationaleRule === 'immediate' && ansOrig !== undefined) showFeedback = true;
+    else if (state.rationaleRule === 'incorrect' && ansOrig !== undefined && ansOrig !== q.a) showFeedback = true;
+    else if (state.rationaleRule === 'manual') {
+      if (state.manualRevealed[q.id]) showFeedback = true;
+      else showManualBtn = true;
+    }
+  }
+
+  document.getElementById('rationale-manual-wrap').classList.toggle('hidden', !showManualBtn);
+
+  const optContainer = document.getElementById('q-options');
+  optContainer.innerHTML = '';
+
+  optOrder.forEach((origIdx, dispIdx) => {
+    const txt = q.opts[origIdx];
+    const row = document.createElement('div');
+    let cls = 'option-row';
+    const isElim = !!(state.eliminated[q.id] && state.eliminated[q.id][origIdx]);
+    if (isElim) cls += ' eliminated';
+    if (ansOrig === origIdx && !showFeedback) cls += ' selected';
+    if (showFeedback) {
+      if (origIdx === q.a) cls += ' correct';
+      else if (ansOrig === origIdx && origIdx !== q.a) cls += ' wrong';
+    }
+    row.className = cls;
+
+    row.onclick = () => selectOption(dispIdx);
+    row.oncontextmenu = (e) => { e.preventDefault(); toggleEliminate(q.id, origIdx); };
+
+    const letter = ['A','B','C','D'][dispIdx];
+    row.innerHTML = `
+      <div class="opt-letter">${letter}</div>
+      <div class="opt-text flex-1 px-4 py-3 text-sm sm:text-base font-medium flex items-center">${txt}</div>
+      <button type="button" title="Strike out distractor" onclick="event.stopPropagation(); toggleEliminate(${q.id}, ${origIdx})" class="px-3 text-xs opacity-40 hover:opacity-100 hover:text-red-500 transition no-print">✕</button>
+    `;
+    optContainer.appendChild(row);
+  });
+
+  const ratBox = document.getElementById('rationale-box');
+  if (showFeedback) {
+    ratBox.classList.remove('hidden');
+    const isRight = ansOrig === q.a;
+    const correctLetter = ['A','B','C','D'][optOrder.indexOf(q.a)];
+    document.getElementById('rationale-icon').textContent = isRight ? '✅' : (ansOrig === undefined ? 'ℹ️' : '❌');
+    document.getElementById('rationale-title').textContent = isRight
+      ? `Correct! Answer: ${correctLetter}`
+      : (ansOrig === undefined ? `Unattempted — Correct Answer: ${correctLetter}` : `Incorrect — Correct Answer: ${correctLetter}`);
+    document.getElementById('rationale-bloom').textContent = q.bloom;
+
+    document.getElementById('rationale-body').innerHTML = `
+      <div class="p-2.5 rounded-lg bg-card border border-theme">
+        <div class="font-extrabold text-primary text-xs uppercase tracking-wide mb-0.5">Why ${correctLetter} is Right</div>
+        <div class="text-muted">${q.r}</div>
+      </div>
+      <div class="p-2.5 rounded-lg bg-card border border-theme">
+        <div class="font-extrabold text-amber-600 text-xs uppercase tracking-wide mb-0.5">Distractor Analysis</div>
+        <div class="text-muted">Other options misapply the statistical test, assumption, formula, or p-value threshold for <b>${q.concept}</b>.</div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <div class="p-2 rounded-lg bg-card border border-theme text-xs"><b>Key Concept:</b> ${q.concept}</div>
+        <div class="p-2 rounded-lg bg-card border border-theme text-xs"><b>High-Yield Tip:</b> Double-check design (independent vs. paired) and compare p-value with α = 0.05.</div>
+      </div>
+    `;
+  } else {
+    ratBox.classList.add('hidden');
+  }
+}
+
+function selectOption(dispIdx) {
+  if (state.reviewing) return;
+  const q = getCurrentQuestion();
+  const optOrder = getOptionOrder(q);
+  const origIdx = optOrder[dispIdx];
+  if (origIdx === undefined) return;
+  state.answers[q.id] = origIdx;
+  updateStats();
+  renderQuestion();
+  renderNavigator();
+  renderMiniScroller();
+}
+
+function toggleEliminate(qid, origIdx) {
+  if (!state.eliminated[qid]) state.eliminated[qid] = {};
+  state.eliminated[qid][origIdx] = !state.eliminated[qid][origIdx];
+  renderQuestion();
+}
+
+function clearCurrentSelection() {
+  const q = getCurrentQuestion();
+  if (state.answers[q.id] === undefined) {
+    showToast(`Q${q.id} is already unattempted`);
+    return;
+  }
+  delete state.answers[q.id];
+  delete state.manualRevealed[q.id];
+  updateStats();
+  renderQuestion();
+  renderNavigator();
+  renderMiniScroller();
+  showToast(`Cleared selection for Q${q.id}`);
+}
+
+function nextQuestion() {
+  if (state.idx < state.order.length - 1) {
+    state.idx++;
+    renderQuestion();
+    renderNavigator();
+    renderMiniScroller();
+  }
+}
+
+function prevQuestion() {
+  if (state.idx > 0) {
+    state.idx--;
+    renderQuestion();
+    renderNavigator();
+    renderMiniScroller();
+  }
+}
+
+function updateStats() {
+  let correct = 0;
+  let wrong = 0;
+  QUESTIONS.forEach(q => {
+    if (state.answers[q.id] !== undefined) {
+      if (state.answers[q.id] === q.a) correct++;
+      else wrong++;
+    }
+  });
+  const done = correct + wrong;
+  const left = QUESTIONS.length - done;
+  const flag = Object.keys(state.flagged).length;
+  const pct = Math.round((done / QUESTIONS.length) * 100);
+
+  document.getElementById('cnt-unattempted').textContent = left;
+  document.getElementById('cnt-attempted').textContent = done;
+  document.getElementById('cnt-flagged').textContent = flag;
+  document.getElementById('cnt-correct').textContent = correct;
+  document.getElementById('cnt-wrong').textContent = wrong;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-bar').style.width = `${pct}%`;
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  el.classList.add('flex');
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  el.classList.add('hidden');
+  el.classList.remove('flex');
+}
+
+function finishExam() {
+  let correct = 0;
+  const byTopic = {};
+  Object.keys(TOPICS).forEach(k => byTopic[k] = { total: 0, correct: 0 });
+
+  QUESTIONS.forEach(q => {
+    byTopic[q.topic].total++;
+    if (state.answers[q.id] === q.a) {
+      correct++;
+      byTopic[q.topic].correct++;
+    }
+  });
+
+  const pct = Math.round((correct / QUESTIONS.length) * 100);
+  const grade = pct >= 90 ? 'A+' : pct >= 85 ? 'A' : pct >= 80 ? 'B+' : pct >= 75 ? 'B' : pct >= 70 ? 'C+' : pct >= 60 ? 'C' : 'Needs Review';
+
+  document.getElementById('res-score').textContent = `${correct} / ${QUESTIONS.length}`;
+  document.getElementById('res-pct').textContent = `${pct}%`;
+  document.getElementById('res-grade').textContent = grade;
+  document.getElementById('res-flagged').textContent = Object.keys(state.flagged).length;
+
+  const bd = document.getElementById('res-breakdown');
+  bd.innerHTML = '';
+  Object.keys(TOPICS).forEach(k => {
+    const t = byTopic[k];
+    const tp = Math.round((t.correct / t.total) * 100);
+    bd.innerHTML += `
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1">
+          <span>${TOPICS[k]}</span>
+          <span>${t.correct}/${t.total} (${tp}%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-subtle rounded-full overflow-hidden border border-theme">
+          <div class="h-full bg-primary transition-all" style="width:${tp}%"></div>
+        </div>
+      </div>
+    `;
+  });
+
+  openModal('results-modal');
+  if (pct >= 70) launchConfetti();
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const pieces = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 200,
+    r: 4 + Math.random() * 6,
+    c: ['#10B981','#3B82F6','#F59E0B','#EF4444','#8B5CF6','#6B9B37'][Math.floor(Math.random() * 6)],
+    vy: 2 + Math.random() * 4,
+    vx: (Math.random() - 0.5) * 3
+  }));
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+    });
+    if (++frames < 180) requestAnimationFrame(draw);
+    else canvas.style.display = 'none';
+  }
+  draw();
+}
+
+function reviewMode(type) {
+  state.reviewing = true;
+  state.filter = type === 'all' ? 'all' : type;
+  closeModal('results-modal');
+  const list = getFilteredQuestions();
+  if (list.length > 0) state.idx = state.order.indexOf(QUESTIONS.findIndex(q => q.id === list[0].id));
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+}
+
+function retakeExam() {
+  state.answers = {};
+  state.flagged = {};
+  state.eliminated = {};
+  state.manualRevealed = {};
+  state.reviewing = false;
+  state.filter = 'all';
+  state.topic = 'all';
+  state.bloom = 'all';
+  state.concept = 'all';
+  state.idx = 0;
+  state.timerSec = 200 * 60;
+  document.getElementById('topic-filter').value = 'all';
+  document.getElementById('active-concept-chip').classList.add('hidden');
+  closeModal('results-modal');
+  updateStats();
+  renderNavigator();
+  renderMiniScroller();
+  renderQuestion();
+  showToast('Exam reset!');
+}
+
+function resetExamPrompt() {
+  retakeExam();
+}
+
+function exportCSV() {
+  let csv = "Q#,Topic,Your Answer,Correct Answer,Status\n";
+  QUESTIONS.forEach(q => {
+    const ua = state.answers[q.id] !== undefined ? ['A','B','C','D'][state.answers[q.id]] : '';
+    const ca = ['A','B','C','D'][q.a];
+    const st = ua === '' ? 'Unattempted' : (ua === ca ? 'Correct' : 'Incorrect');
+    csv += `${q.id},"${TOPICS[q.topic]}",${ua},${ca},${st}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'UQU_Biostatistics_200_MCQs_Results.csv';
+  link.click();
+}
+
+// Calculator logic
+function calcKey(k) {
+  const disp = document.getElementById('calc-display');
+  if (k === 'C') { state.calcExpr = ''; disp.value = '0'; return; }
+  if (k === 'sqrt') {
+    const val = parseFloat(evalSafe(state.calcExpr || disp.value));
+    const res = isNaN(val) ? 'Err' : Math.sqrt(val).toFixed(4).replace(/\.?0+$/, '');
+    state.calcExpr = String(res); disp.value = state.calcExpr; return;
+  }
+  if (k === '^2') {
+    const val = parseFloat(evalSafe(state.calcExpr || disp.value));
+    const res = isNaN(val) ? 'Err' : (val * val).toFixed(4).replace(/\.?0+$/, '');
+    state.calcExpr = String(res); disp.value = state.calcExpr; return;
+  }
+  if (k === '=') {
+    const res = evalSafe(state.calcExpr);
+    state.calcExpr = String(res); disp.value = state.calcExpr; return;
+  }
+  state.calcExpr += k;
+  disp.value = state.calcExpr;
+}
+
+function evalSafe(expr) {
+  try {
+    return Function('"use strict";return (' + expr + ')')();
+  } catch (e) {
+    return 'Err';
+  }
+}
+
+function calcSampleSize() {
+  const z = parseFloat(document.getElementById('ss-z').value) || 1.96;
+  const p = parseFloat(document.getElementById('ss-p').value) || 0.5;
+  const e = parseFloat(document.getElementById('ss-e').value) || 0.05;
+  const exact = (z * z * p * (1 - p)) / (e * e);
+  const rounded = Math.ceil(exact);
+  document.getElementById('ss-result').textContent = `Exact: ${exact.toFixed(2)}  →  Round UP to: ${rounded} participants`;
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
